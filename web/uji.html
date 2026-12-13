@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Paritas</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px 16px; background: #0d1117; color: #f0f6fc; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p { color: #8b949e; margin: 0 0 16px; }
+    table { border-collapse: collapse; margin-top: 12px; }
+    td, th { border-bottom: 1px solid #30363d; padding: 6px 14px 6px 0; text-align: left; }
+    .lulus { color: #2dd4bf; font-weight: 700; } .gagal { color: #f87171; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Uji paritas pembaca tangan: browser vs Python</h1>
+  <p>Gambar dari <code>scripts/rekam_uji_web.py</code> dibaca ulang oleh MediaPipe versi browser, lalu dibandingkan dengan catatan Python.</p>
+  <div id="status">Memuat…</div>
+  <table id="tabel" hidden><tbody></tbody></table>
+  <script type="module">
+    import { FilesetResolver, HandLandmarker } from "./vendor/mediapipe/vision_bundle.mjs";
+    import { sisiPython } from "./js/fitur.js";
+    import { Model } from "./js/model.js";
+
+    const folder = new URLSearchParams(location.search).get("folder");
+    const status = document.getElementById("status");
+    const ambil = async (u) => (await fetch(u)).json();
+    try {
+      if (!folder) throw new Error("Tambahkan ?folder=../data/uji_web/<nama folder> di alamat.");
+      const py = await ambil(`${folder}/python.json`);
+      const aturan = await ambil("model/aturan.json");
+      const model = new Model(await ambil(`model/${py.sistem}.json`));
+      const berkas = await FilesetResolver.forVisionTasks(new URL("./vendor/mediapipe/wasm", location.href).href);
+      const det = await HandLandmarker.createFromOptions(berkas, {
+        baseOptions: { modelAssetPath: new URL("./vendor/mediapipe/hand_landmarker.task", location.href).href },
+        runningMode: "IMAGE", numHands: aturan.MAKS_TANGAN[py.sistem], minHandDetectionConfidence: aturan.CONFIDENCE_DETEKSI,
+      });
+      const h = { frame: 0, pyTangan: 0, jsTangan: 0, keduanya: 0, jumlahSama: 0, sisiSama: 0, labelSama: 0, selisih: [], beda: {} };
+      for (const f of py.frame) {
+        const img = new Image(); img.src = `${folder}/${f.gambar}`; await img.decode();
+        const hasil = det.detect(img);
+        let titik = (hasil.landmarks || []).map((t) => t.map((p) => [p.x, p.y, p.z]));
+        let sisi = (hasil.handedness || []).map((x) => sisiPython(x[0].categoryName)); // label JS terbalik (T43)
+        const maks = aturan.MAKS_TANGAN[py.sistem];
+        if (titik.length > maks && maks > 1) { titik = []; sisi = []; }
+        h.frame++; if (f.tangan.length) h.pyTangan++; if (titik.length) h.jsTangan++;
+        if (!f.tangan.length || !titik.length) continue;
+        h.keduanya++;
+        if (titik.length === f.tangan.length) {
+          h.jumlahSama++;
+          // selisih titik (x,y) dalam piksel, tangan dipasangkan menurut posisi pergelangan
+          const urut = (a) => a.map((t, i) => [t, i]).sort((p, q) => p[0][0][0] - q[0][0][0]);
+          const a = urut(titik), b = urut(f.tangan);
+          a.forEach(([t], k) => t.forEach((p, j) => h.selisih.push(Math.hypot((p[0] - b[k][0][j][0]) * py.lebar, (p[1] - b[k][0][j][1]) * py.tinggi))));
+          if (a.every(([, i], k) => sisi[i] === f.sisi[b[k][1]])) h.sisiSama++;
+        }
+        const tebak = model.tebak(titik, py.tinggi / py.lebar, sisi, aturan.RASIO_DATA_LAMA);
+        if (tebak.label === f.label) h.labelSama++;
+        else { const k = `${f.label}→${tebak.label}`; h.beda[k] = (h.beda[k] || 0) + 1; }
+        status.textContent = `Memeriksa ${h.frame}/${py.frame.length}…`;
+      }
+      h.selisih.sort((x, y) => x - y);
+      const median = h.selisih[Math.floor(h.selisih.length / 2)] ?? NaN;
+      const p95 = h.selisih[Math.floor(h.selisih.length * 0.95)] ?? NaN;
+      const persen = (a, b) => (b ? `${(100 * a / b).toFixed(1)}%` : "-");
+      const lulus = h.keduanya > 0 && h.labelSama / h.keduanya >= 0.95 && h.sisiSama / Math.max(h.jumlahSama, 1) >= 0.95;
+      window.hasilUji = { ...h, selisih: undefined, medianPx: median, p95Px: p95, lulus };
+      const baris = [
+        ["Sistem", py.sistem.toUpperCase()],
+        ["Frame diperiksa", h.frame],
+        ["Tangan terbaca Python / browser", `${h.pyTangan} / ${h.jsTangan}`],
+        ["Frame yang terbaca keduanya", h.keduanya],
+        ["Jumlah tangan sama", persen(h.jumlahSama, h.keduanya)],
+        ["Sisi Left/Right sama", persen(h.sisiSama, h.jumlahSama)],
+        ["Selisih titik (median / 95%)", `${median.toFixed(1)} px / ${p95.toFixed(1)} px`],
+        ["Tebakan huruf sama", `${persen(h.labelSama, h.keduanya)} (${h.labelSama}/${h.keduanya})`],
+        ["Yang berbeda (Python→browser)", Object.entries(h.beda).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ×${v}`).join(", ") || "-"],
+        ["Hasil (syarat: tebakan & sisi ≥95% sama)", lulus ? "LULUS" : "BELUM LULUS"],
+      ];
+      const tb = document.querySelector("#tabel tbody");
+      for (const [k, v] of baris) {
+        const tr = tb.insertRow(); tr.insertCell().textContent = k;
+        const td = tr.insertCell(); td.textContent = v;
+        if (v === "LULUS") td.className = "lulus"; if (v === "BELUM LULUS") td.className = "gagal";
+      }
+      document.getElementById("tabel").hidden = false;
+      status.textContent = "Selesai.";
+    } catch (e) {
+      status.textContent = `Gagal: ${e.message}`;
+      console.error(e);
+    }
+  </script>
+</body>
+</html>

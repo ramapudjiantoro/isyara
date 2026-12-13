@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data & model: dibagi lewat Google Drive, JANGAN commit
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+models/*
+!models/.gitkeep
+*.mp4
+*.avi
+*.mov
+*.jpg
+*.png
+# ...kecuali gambar contekan (aplikasi & website) — bukan foto/data pribadi
+!aset/contekan/*.png
+!web/contekan/*.png
+# Rekaman uji paritas web (ada wajah perekam): hanya di laptop, JANGAN commit
+data/uji_web/
+
+# Lain-lain
+.env
+.DS_Store
+Thumbs.db
+
+# Data pengguna aplikasi (dibuat launcher)
+data/sampah/
+data/arsip/
+log/
+pengaturan.json
+bawaan_sudah_disalin.json
+
+# Pengaturan Claude Code lokal + catatan internal (repo publik)
+.claude/
+CLAUDE.md
+VERSI.md
+
+# Suara: hanya huruf A-Z + kata bawaan. Sisa kata dari uji langsung (bisa berisi nama orang) tidak ikut.
+audio/*
+!audio/a_6dcd4ce2.wav
+!audio/b_ae4f281d.wav
+!audio/c_32096c2e.wav
+!audio/d_50c9e8d5.wav
+!audio/e_e0184ade.wav
+!audio/f_e69f20e9.wav
+!audio/g_a36a6718.wav
+!audio/h_7cf184f4.wav
+!audio/i_ca73ab65.wav
+!audio/j_58668e76.wav
+!audio/k_a7ee38bb.wav
+!audio/l_d160e098.wav
+!audio/m_c63ae6dd.wav
+!audio/n_b51a6073.wav
+!audio/o_08a914cd.wav
+!audio/p_511993d3.wav
+!audio/q_c3156e00.wav
+!audio/r_06576556.wav
+!audio/s_02aa629c.wav
+!audio/t_c2c53d66.wav
+!audio/u_b2c7c0ca.wav
+!audio/v_c9ee5681.wav
+!audio/w_e2415cb7.wav
+!audio/x_c032adc1.wav
+!audio/y_23eb4d3f.wav
+!audio/z_909f99a7.wav
+!audio/halo_33b1eac2.wav

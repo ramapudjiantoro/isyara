@@ -1,0 +1,25 @@
+CARA MEMASANG ISYARA (sekali saja, ±3 menit, tidak butuh internet)
+====================================================================
+
+PENTING - lakukan LANGKAH 1 sebelum mengekstrak.
+Kalau langkah 1 terlewat, Windows bisa memblokir Isyara ("Part of this app has been blocked").
+
+1. Klik kanan file ZIP Isyara (Isyara-x.x.x.zip) > Properties.
+   Di bagian bawah tab General, centang "Unblock" > klik OK.
+   (Kalau tidak ada kotak "Unblock", lanjut saja ke langkah 2.)
+
+2. Klik kanan file ZIP > Extract All... > Extract.
+
+3. Buka folder hasil ekstrak, klik dua kali "Pasang Isyara".
+   Klik tombol "Pasang", tunggu sampai selesai.
+
+4. Selesai. Buka Isyara dari ikon "Isyara" di Desktop.
+   Folder hasil ekstrak dan file ZIP boleh dihapus setelah ini.
+
+Kalau ada masalah:
+- Klik tombol "Cek Laptop" di menu Isyara.
+- Klik tombol "Laporan Masalah", lalu kirim file yang muncul di Desktop ke pembuat aplikasi.
+- Atau minta dibantu jarak jauh lewat aplikasi "Quick Assist" (bawaan Windows 11):
+  buka Start, ketik Quick Assist, lalu bacakan kode 8 digitnya ke pembuat aplikasi.
+
+Menghapus Isyara: Settings > Apps > Installed apps > Isyara > Uninstall.

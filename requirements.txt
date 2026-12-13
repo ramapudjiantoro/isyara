@@ -1,0 +1,7 @@
+# Python 3.11 wajib (MediaPipe belum mendukung 3.13+)
+mediapipe==0.10.14
+opencv-contrib-python==4.11.0.86   # satu-satunya OpenCV; versi yang dipakai mediapipe (T09)
+numpy>=1.26,<2
+scikit-learn>=1.5,<1.7
+pandas>=2.2,<3
+pytest>=8

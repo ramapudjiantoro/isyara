@@ -1,0 +1,163 @@
+/* Font Plus Jakarta Sans (lisensi OFL, vendor/fonts/OFL.txt) disimpan sendiri: tanpa Google Fonts, jalan offline. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../vendor/fonts/PlusJakartaSans.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Isyara web. Bahasa desain sama dengan jendela kamera laptop (src/isyara/tampilan.py):
+   gelap, kontras tinggi, satu warna aksen, font Plus Jakarta Sans. */
+:root {
+  --latar: #0d1117;
+  --panel: #161b22;
+  --tombol: #1e242b;
+  --garis: #30363d;
+  --teks: #f0f6fc;
+  --redup: #8b949e;
+  --aksen: #2dd4bf;
+  --aksen-gelap: #114e4a;
+  --kuning: #facc15;
+  --sudut: 14px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* atribut hidden harus menang dari display:flex di bawah */
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--latar);
+  color: var(--teks);
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+button { font: inherit; color: inherit; }
+
+/* ---------- atas ---------- */
+.atas {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 5px 14px; border-bottom: 1px solid var(--garis); background: var(--panel);
+}
+.merek { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+.merek::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--aksen); margin-right: 7px; vertical-align: 2px; }
+.mode { display: flex; background: var(--latar); border: 1px solid var(--garis); border-radius: 999px; padding: 2px; }
+.mode button {
+  border: 0; background: transparent; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  font-weight: 700; font-size: 12px; color: var(--redup);
+}
+.mode button[aria-pressed="true"] { background: var(--aksen-gelap); color: var(--aksen); }
+.mode button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- tata letak ---------- */
+.tata {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "panggung" "bawah";
+}
+.tata.dengan-contekan { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "panggung contekan" "bawah contekan"; }
+
+/* ---------- kamera ---------- */
+.panggung { grid-area: panggung; position: relative; background: #000; min-height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+/* Video mengisi seluruh area panggung (diperbesar melebihi resolusi kamera kalau layar lebih besar), tanpa terpotong. */
+#kanvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.chip {
+  position: absolute; display: flex; align-items: center; gap: 8px;
+  background: rgba(13, 17, 23, .72); backdrop-filter: blur(6px);
+  border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 14px; color: var(--redup);
+  pointer-events: none;
+}
+.chip-baca { top: 14px; left: 14px; }
+.chip-baca b { font-size: 22px; font-weight: 800; color: var(--redup); }
+.chip-baca.yakin b { color: var(--aksen); }
+.chip-fps { top: 14px; right: 14px; font-variant-numeric: tabular-nums; }
+.chip-pesan { bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--kuning); }
+
+.mulai {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 40%, #13202a, var(--latar));
+}
+.mulai h1 { margin: 0; font-size: clamp(24px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; }
+.mulai p { margin: 0; color: var(--redup); max-width: 420px; }
+.mulai .tombol { margin-top: 16px; }
+
+/* ---------- subtitle + tombol ---------- */
+.bawah { grid-area: bawah; container-type: inline-size; background: var(--panel); border-top: 1px solid var(--garis); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+/* Subtitle di TENGAH. Kalau terlalu panjang, yang tampil bagian akhirnya: arah rtl + "safe center"
+   (saat meluap, rata ke awal = kanan pada rtl), teks di dalamnya tetap kiri-ke-kanan. */
+.subtitle {
+  display: flex; justify-content: center; justify-content: safe center;
+  font-weight: 700; font-size: clamp(22px, 3.2vw, 38px); line-height: 1.15; letter-spacing: -0.01em;
+  min-height: 1.15em; white-space: nowrap; overflow: hidden; direction: rtl; text-align: center;
+}
+.subtitle span { direction: ltr; unicode-bidi: isolate; }
+.subtitle .kosong { font-size: 15px; font-weight: 500; color: var(--redup); white-space: normal; align-self: center; }
+.subtitle .kursor { display: inline-block; width: .12em; height: .85em; background: var(--aksen); margin-left: .08em; vertical-align: -0.06em; }
+.alat { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.kelompok { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Tombol ringkas: IKON yang menonjol, label kecil di bawahnya, huruf keyboard samar di pojok. */
+.tombol {
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; min-width: 58px; min-height: 46px; padding: 4px 10px;
+  border-radius: 11px; border: 1px solid var(--garis); background: var(--tombol);
+  font-weight: 600; font-size: 10px; color: var(--redup); cursor: pointer; transition: border-color .15s, background .15s;
+}
+.tombol svg { width: 24px; height: 24px; fill: none; stroke: var(--teks); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tombol[aria-pressed="true"], .tombol[aria-pressed="true"] svg { color: var(--aksen); stroke: var(--aksen); }
+.tombol kbd { position: absolute; top: 3px; right: 6px; font-size: 8px; color: #586069; }
+/* Petunjuk keyboard yang panjang (Space, Bksp) butuh tombol lebih lebar supaya tidak menabrak ikon. */
+[data-aksi="spasi"], [data-aksi="hapus"] { min-width: 88px; }
+.tombol.utama { flex-direction: row; gap: 10px; font-size: 16px; border-radius: var(--sudut); }
+.tombol.utama svg { stroke: #04211e; width: 22px; height: 22px; }
+.tutup svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; display: block; margin: auto; }
+.tombol:hover { border-color: var(--aksen); }
+.tombol:focus-visible, .mode button:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
+.tombol[aria-pressed="true"] { background: var(--aksen-gelap); border-color: var(--aksen); }
+.tombol.utama { background: var(--aksen); color: #04211e; border-color: var(--aksen); font-weight: 800; padding: 0 28px; min-height: 52px; min-width: 0; }
+.tombol:disabled { opacity: .5; cursor: wait; }
+kbd { font: 500 11px/1 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--redup); }
+.kecil { font-size: 13px; color: var(--redup); }
+
+/* ---------- contekan ---------- */
+.contekan { grid-area: contekan; background: var(--panel); border-left: 1px solid var(--garis); padding: 20px; overflow: auto; }
+.contekan-kepala { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.contekan h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.contekan p { margin: 4px 0 0; color: var(--redup); font-size: 14px; }
+.tutup { border: 1px solid var(--garis); background: var(--tombol); border-radius: 10px; width: 36px; height: 36px; font-size: 20px; cursor: pointer; flex: none; }
+#contekan-gambar { width: 100%; border-radius: var(--sudut); background: #fff; padding: 6px; cursor: zoom-in; display: block; }
+.contekan.besar #contekan-gambar { cursor: zoom-out; }
+.contekan.besar { position: fixed; inset: 0; z-index: 10; border: 0; }
+.contekan.besar #contekan-gambar { width: auto; max-width: 100%; max-height: calc(100dvh - 120px); margin: 0 auto; }
+
+/* ---------- panel bawah lebar: subtitle SEBARIS dengan tombol, tepat di tengah ----------
+   Diukur dari lebar PANEL (container query), bukan lebar jendela: saat contekan terbuka panel menyempit,
+   dan kalau tidak cukup lebar, subtitle kembali ke baris sendiri di atas tombol.
+   [tombol subtitle] [   subtitle   ] [tombol pengaturan]: kolom kiri & kanan sama lebar (minimal selebar isinya),
+   jadi subtitle berada di tengah layar dan panel bawah hanya setinggi satu baris tombol. */
+@container (min-width: 960px) {
+  .baris { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr) minmax(max-content, 1fr); align-items: center; gap: 12px; }
+  .alat { display: contents; }
+  .kelompok { flex-wrap: nowrap; }
+  .kelompok:first-child { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+  .kelompok:last-child { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+  .subtitle { grid-column: 2; grid-row: 1; }
+}
+
+/* ---------- HP / layar sempit ---------- */
+@media (max-width: 900px) {
+  .tata.dengan-contekan { grid-template-columns: minmax(0, 1fr); grid-template-areas: "panggung" "bawah"; }
+  .contekan {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 75dvh; z-index: 5;
+    border-left: 0; border-top: 1px solid var(--garis); border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .5);
+  }
+  .alat, .kelompok { gap: 8px; }
+  .kelompok { flex: 1 1 100%; }
+  .kelompok .tombol { flex: 1 1 0; min-width: 0; padding: 4px 4px; }
+  .tombol kbd { display: none; }
+  .panggung { min-height: 0; }
+}
+/* HP tegak: area video mengisi sisa layar (tidak dipatok 3:4), video tetap utuh (object-fit: contain). */
