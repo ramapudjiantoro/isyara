@@ -60,7 +60,7 @@ Dalam mode ini data dan model yang dipakai adalah folder repo itu sendiri.
 3. *Hasil ukur 08-12-2026* (paket ZIP dipasang lewat installer asli, kamera dan MediaPipe asli): menu tampil 7,0 dtk saat pertama kali setelah dipasang, 1,9 dtk berikutnya; klik MULAI sampai video 3,5–5,9 dtk; 16,8 fps; ganti SIBI ↔ BISINDO 0,1 dtk. Rincian start: import MediaPipe+OpenCV ±1,5 dtk, scikit-learn ±2,2 dtk, buka kamera + frame pertama ±1,8 dtk.
 4. *Kata demo HALO:* akurasi lintas sesi per huruf SIBI H/A/L/O 100%, BISINDO 98,4–100%; SPASI 99,3–99,7%. WAV "halo" ikut dikemas (`config.KATA_SUARA_BAWAAN`), jadi kata tetap terucap di laptop tanpa suara Indonesia. Hindari X, V, U, R, J, I/Y untuk demo singkat.
 
-**Demo website 30 detik (v2.0):** buka halaman **sebelum** juri datang, klik **Mulai kamera** dan izinkan kamera sekali (browser mengingatnya). Website tidak memuat apa pun dari luar (MediaPipe, model tangan, dan font ada di `web/vendor/`), jadi bisa dijalankan **tanpa internet** dari laptop: ekstrak `Isyara-web-2.0.1.zip` (hasil `bikin_web.py`) ke sebuah folder, misalnya `C:\IsyaraWeb`, lalu `python -m http.server 8765 --directory "C:\IsyaraWeb"` dan buka http://localhost:8765/. Diukur 08-12-2026: halaman siap 1,1 dtk (dari laptop sendiri). Eja H-A-L-O + SPASI seperti versi laptop; kalau browser tidak punya suara Indonesia, huruf memakai WAV dan kata "halo" memakai `audio/kata/halo.wav`.
+**Demo website 30 detik (v2.0):** buka halaman **sebelum** juri datang, klik **Mulai kamera** dan izinkan kamera sekali (browser mengingatnya). Website tidak memuat apa pun dari luar (MediaPipe, model tangan, dan font ada di `web/vendor/`), jadi bisa dijalankan **tanpa internet** dari laptop: ekstrak `Isyara-web-2.0.2.zip` (hasil `bikin_web.py`) ke sebuah folder, misalnya `C:\IsyaraWeb`, lalu `python -m http.server 8765 --directory "C:\IsyaraWeb"` dan buka http://localhost:8765/. Diukur 08-12-2026: halaman siap 1,1 dtk (dari laptop sendiri). Eja H-A-L-O + SPASI seperti versi laptop; suaranya sama di semua perangkat (B16 langkah 7).
 
 **Membuat paket untuk tim (Rama):**
 ```powershell
@@ -297,7 +297,7 @@ Website memakai model yang sama dengan aplikasi laptop, tapi berjalan di **brows
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
    & "$HOME\.venvs\isyara\Scripts\python.exe" scripts\ekspor_web.py
    ```
-   Isinya: `web/model/*.json`, gambar contekan, dan suara huruf `web/audio/`.
+   Isinya: `web/model/*.json` dan gambar contekan. Suara dibuat terpisah dengan `scripts\suara_web.py`, hanya kalau `aset/kata_umum.txt` berubah.
 2. Jalankan server kecil, lalu buka **http://localhost:8765/web/** di Chrome atau Edge:
    ```powershell
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
@@ -305,7 +305,7 @@ Website memakai model yang sama dengan aplikasi laptop, tapi berjalan di **brows
    ```
 3. Klik **Mulai kamera** (atau tekan **K**), lalu izinkan kamera. Tombol dan shortcut sama dengan aplikasi laptop (A6), termasuk **Kamera (K)** untuk mematikan/menyalakan kamera tanpa menutup halaman, kecuali Keluar (cukup tutup tab). Mode SIBI/BISINDO dipilih di kanan atas.
 4. **Tidak butuh internet dari pihak lain** (sejak 08-12-2026): MediaPipe versi browser, model tangan, dan font disimpan di `web/vendor/` (±27 MB, dicek SHA-256 dengan versi resmi). Halaman hanya memuat file dari alamatnya sendiri, jadi juga jalan offline kalau dibuka dari laptop (`localhost`). Video **tidak** dikirim ke mana pun.
-5. **Belum bisa di HP:** browser hanya mengizinkan kamera di alamat **HTTPS** atau `localhost`. Untuk HP, website perlu dipasang di hosting HTTPS (T36).
+5. **Di HP:** buka https://ramapudjiantoro.github.io/isyara/ (kamera butuh HTTPS, T36). Tombol **Balik** berpindah kamera depan/belakang; tombol ini hanya muncul di layar sentuh. Halaman sengaja tidak bisa di-zoom supaya ketukan ganda tidak mengganggu; gambar contekan tetap bisa diperbesar dengan diketuk.
 6. **Uji paritas (T35):** memastikan pembaca tangan versi browser memberi tebakan yang sama dengan versi Python. Peragakan beberapa huruf berganti-ganti selama ±30 detik:
    ```powershell
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
@@ -798,7 +798,7 @@ Analogi web: aplikasi laptop adalah "backend Python". Versi website adalah **fro
 | Fitur 37 / 103 angka | `src/isyara/fitur.py` | `web/js/fitur.js` (terjemahan baris per baris) |
 | Model kNN | `models/*.joblib` | `web/js/model.js` + `web/model/*.json` |
 | Penyaring + subtitle | `penyaring.py` | `web/js/penyaring.js` |
-| Suara | WAV Andika + winsound | suara Indonesia bawaan browser; kalau tidak ada, WAV huruf |
+| Suara | WAV Andika + winsound | rekaman Andika yang sama (`web/audio/*.bin`), diputar `web/js/suara.js` |
 
 1. **Ekspor model.** Browser tidak bisa membaca `.joblib`, jadi isinya disalin ke JSON: angka penyetara skala, PCA (BISINDO), dan semua contoh latih kNN.
 ```python
@@ -818,7 +818,9 @@ Analogi web: aplikasi laptop adalah "backend Python". Versi website adalah **fro
 3. **Label kanan/kiri terbalik (T43, ditemukan dari uji live Rama 08-12-2026):** pada frame yang SAMA, MediaPipe Python menyebut tangan Rama "Right", MediaPipe versi browser "Left". SIBI mencerminkan tangan kiri (B6b), jadi di website tangan kanan ikut dicerminkan dan 7 huruf rusak: C, G, H (H terbaca U 100%), P, Q, T, Z; akurasi SIBI website turun ke 82,4%. Perbaikan: `sisiPython()` di `web/js/fitur.js` menukar label sebelum dipakai (app dan `uji.html`). Bukti: frame H asli terbaca **H 100%** (sebelumnya U 100%), dijaga `web/tests/sisi.test.mjs`. BISINDO tidak memakai label ini, jadi tidak terdampak.
 4. **Yang belum terbukti sepenuhnya:** titik tangan browser vs Python pada banyak frame (T35). Pada frame H asli selisihnya rata-rata 3,4 piksel (gambar 1190×670). Uji lengkap: `rekam_uji_web.py` + `web/uji.html` (A9 langkah 6).
 5. **Tidak boleh membeku diam-diam (T49, 13-12-2026):** satu frame yang gagal dibaca dilewati, bukan menghentikan aplikasi. Gagal 10 kali berturut-turut: pembaca tangan dibuat ulang. Gagal 30 kali, atau kamera terputus: kamera dimatikan dan muncul pesan *"Tekan K"*; subtitle tetap ada. Pembaca tangan tiap mode juga hanya dimuat sekali (T50).
-6. **Aturan:** kalau `fitur.py`, `penyaring.py`, atau model berubah, `fitur.js`/`penyaring.js` ikut diubah, `ekspor_web.py` dijalankan ulang, dan `node --test` harus lulus.
+6. **Kamera belakang (T53):** gambar untuk pembaca tangan selalu dicerminkan, sama seperti saat latihan, karena BISINDO bergantung pada kiri-kanan. Yang dibalik hanya tampilannya.
+7. **Suara sama di semua perangkat (T52, 13-12-2026):** suara bawaan HP berbeda-beda (ada yang membaca "huruf besar H"), jadi website tidak memakainya lagi. `scripts/suara_web.py` merekam suara Andika ke dua paket: `huruf.bin` (A–Z + "halo", dimuat di awal) dan `kata.bin` (±600 kata umum dari `aset/kata_umum.txt` + 1.210 suku kata, ±7 MB, dimuat di latar belakang). Kata yang tidak ada di daftar dirangkai dari suku kata, misalnya "rama" = "ra" + "ma": suaranya sama, tapi sedikit lebih kaku daripada kata utuh. Supaya sebuah kata terdengar mulus, tambahkan ke `kata_umum.txt` lalu jalankan skripnya.
+8. **Aturan:** kalau `fitur.py`, `penyaring.py`, atau model berubah, `fitur.js`/`penyaring.js` ikut diubah, `ekspor_web.py` dijalankan ulang, dan `node --test` harus lulus.
 
 ---
 

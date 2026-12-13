@@ -26,6 +26,7 @@ const keadaan = {
   sistem: "sibi", pengaturan: null, model: {}, detektor: {}, berkasMediapipe: null,
   penyaring: null, perangkai: null, suaraNyala: true, contekan: false, fps: 0, waktuLalu: 0,
   putaran: 0, kameraMati: false, gagal: 0,
+  arah: "user", // kamera depan ("user") atau belakang ("environment")
   sumber: null, tiruan: null, pesanSampai: 0, jalan: false,
 };
 window.isyara = keadaan; // untuk uji otomatis & debugging dari console
@@ -34,7 +35,7 @@ window.isyara = keadaan; // untuk uji otomatis & debugging dari console
 async function muatSemua() {
   const ambil = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
   keadaan.pengaturan = await ambil(`model/aturan.json${VERSI_URL}`);
-  suara.aturKataWav(keadaan.pengaturan.KATA_WAV);
+  await suara.muat().catch((e) => console.warn("Suara tidak termuat, subtitle tetap jalan", e));
   for (const s of keadaan.pengaturan.sistem) keadaan.model[s] = new Model(await ambil(`model/${s}.json${VERSI_URL}`));
   document.querySelectorAll(".mode button").forEach((b) => { b.disabled = !keadaan.model[b.dataset.sistem]; });
   keadaan.berkasMediapipe = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM);
@@ -86,18 +87,31 @@ function aturPerangkai() {
 }
 
 // ---------- sumber gambar: kamera atau tiruan ----------
+const mintaKamera = (facingMode) => navigator.mediaDevices.getUserMedia({
+  video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
+});
+
 async function bukaKamera() {
   const video = document.createElement("video");
   video.playsInline = true; video.muted = true;
-  video.srcObject = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
-  });
+  try {
+    // "exact": tanpa ini browser diam-diam memberi kamera depan kalau kamera belakang tidak ada.
+    video.srcObject = await mintaKamera(keadaan.arah === "environment" ? { exact: "environment" } : "user");
+  } catch (e) {
+    if (keadaan.arah === "user" || e.name === "NotAllowedError") throw e;
+    console.warn("Kamera belakang tidak bisa dibuka, kembali ke kamera depan", e);
+    keadaan.arah = "user";
+    video.srcObject = await mintaKamera("user");
+  }
   // Kamera dicabut / diambil aplikasi lain: jangan diam dengan gambar beku (T49).
   // (Kejadian "ended" tidak muncul kalau Isyara sendiri yang mematikan kamera.)
   for (const t of video.srcObject.getVideoTracks()) {
     t.addEventListener("ended", () => { if (keadaan.sumber?.gambar === video && keadaan.jalan) matikanKamera("Kamera terputus. Tekan K untuk menyalakan lagi"); });
   }
   await video.play();
+  // Gambar untuk pembaca tangan SELALU dicerminkan (model dilatih begitu, BISINDO bergantung kiri-kanan).
+  // Kamera belakang: kanvasnya dibalik lagi lewat CSS, jadi yang TERLIHAT normal seperti kamera HP biasa.
+  kanvas.classList.toggle("balik", keadaan.arah === "environment");
   return { gambar: video, lebar: () => video.videoWidth, tinggi: () => video.videoHeight, cermin: true };
 }
 
@@ -269,6 +283,7 @@ async function gantiSistem(sistem) {
 
 function aksi(nama) {
   if (nama === "kamera") { tombolKamera(); return; } // boleh sebelum kamera pernah dinyalakan
+  if (nama === "balik") { balikKamera(); return; }
   const p = keadaan.perangkai;
   if (!p) return;
   if (nama === "spasi") { const k = p.spasi(); if (keadaan.suaraNyala) suara.bunyikan(k); }
@@ -280,7 +295,8 @@ function aksi(nama) {
     b.setAttribute("aria-pressed", String(keadaan.suaraNyala));
     b.querySelector("use").setAttribute("href", keadaan.suaraNyala ? "#i-suara" : "#i-bisu");
     b.querySelector("span").textContent = keadaan.suaraNyala ? "Suara" : "Bisu";
-    pesan(keadaan.suaraNyala ? `Suara nyala: ${suara.namaSuara()}` : "Suara mati");
+    if (!keadaan.suaraNyala) suara.hentikan();
+    pesan(keadaan.suaraNyala ? "Suara nyala" : "Suara mati");
   } else if (nama === "contekan") { keadaan.contekan = !keadaan.contekan; $("contekan").classList.remove("besar"); aturContekan(); }
   else if (nama === "layar") {
     if (document.fullscreenElement) document.exitFullscreen?.();
@@ -335,7 +351,42 @@ async function tombolKamera() {
   }
 }
 
+// ---------- tombol Balik (HP/tablet): kamera depan <-> belakang, subtitle tetap ----------
+async function balikKamera() {
+  if (sedangGantiKamera || keadaan.tiruan) return;
+  const tujuan = keadaan.arah === "user" ? "environment" : "user";
+  keadaan.arah = tujuan;
+  if (!keadaan.sumber) { $("tombol-mulai").click(); return; } // belum pernah mulai: langsung buka kamera itu
+  sedangGantiKamera = true;
+  try {
+    keadaan.jalan = false;
+    keadaan.sumber.gambar.srcObject?.getTracks().forEach((t) => t.stop()); // Android: kamera lama harus dilepas dulu
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+    keadaan.sumber = await bukaKamera();
+    aturPerangkai(); keadaan.perangkai.terakhir = null; // riwayat tebakan dikosongkan, subtitle tetap
+    keadaan.kameraMati = false; keadaan.gagal = 0; keadaan.waktuLalu = 0;
+    keadaan.jalan = true;
+    aturTombolKamera(true);
+    if (keadaan.arah !== tujuan) pesan("Kamera belakang tidak ditemukan", 4000);
+    else pesan(tujuan === "user" ? "Kamera depan" : "Kamera belakang");
+    mulaiLoop();
+  } catch (e) {
+    console.error(e);
+    matikanKamera(e.name === "NotAllowedError" ? "Izin kamera ditolak" : "Kamera tidak bisa dibuka. Tekan Kamera untuk mencoba lagi");
+  } finally {
+    sedangGantiKamera = false;
+  }
+}
+
+// ---------- kunci zoom (HP): ketuk dua kali / cubit tidak memperbesar halaman ----------
+// CSS touch-action sudah menangani Android dan iPhone baru; ini cadangan untuk Safari, yang mengabaikan
+// user-scalable=no. Ctrl + dan Ctrl - di laptop tetap berfungsi.
+for (const nama of ["gesturestart", "gesturechange"]) document.addEventListener(nama, (e) => e.preventDefault(), { passive: false });
+document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener("dblclick", (e) => e.preventDefault());
+
 // ---------- tombol & keyboard ----------
+if (!document.documentElement.requestFullscreen) document.querySelector('[data-aksi="layar"]').hidden = true; // iPhone: tidak didukung
 document.querySelectorAll("[data-aksi]").forEach((b) => b.addEventListener("click", () => aksi(b.dataset.aksi)));
 document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => gantiSistem(b.dataset.sistem)));
 $("contekan-gambar").addEventListener("click", () => $("contekan").classList.toggle("besar"));

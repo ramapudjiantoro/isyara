@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0d1117">
   <title>Isyara</title>
   <meta name="description" content="Isyara mengenali abjad isyarat SIBI dan BISINDO dari kamera, lalu menuliskannya sebagai subtitle dan suara.">
@@ -23,6 +23,7 @@
       <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
       <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
       <symbol id="i-video-mati" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M2 2l20 20"/></symbol>
+      <symbol id="i-balik" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5"/><circle cx="12" cy="12" r="2.6"/></symbol>
       <symbol id="i-tutup" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     </defs>
   </svg>
@@ -60,6 +61,7 @@
         </div>
         <div class="kelompok">
           <button type="button" class="tombol" data-aksi="kamera" aria-pressed="false"><svg><use href="#i-video"/></svg><span>Kamera</span><kbd>K</kbd></button>
+          <button type="button" class="tombol hanya-sentuh" data-aksi="balik" aria-label="Balik kamera depan atau belakang"><svg><use href="#i-balik"/></svg><span>Balik</span></button>
           <button type="button" class="tombol" data-aksi="suara" aria-pressed="true"><svg><use href="#i-suara"/></svg><span>Suara</span><kbd>S</kbd></button>
           <button type="button" class="tombol" data-aksi="contekan" aria-pressed="false"><svg><use href="#i-contekan"/></svg><span>Contekan</span><kbd>H</kbd></button>
           <button type="button" class="tombol" data-aksi="layar"><svg><use href="#i-layar"/></svg><span>Layar penuh</span><kbd>F</kbd></button>

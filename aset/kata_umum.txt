@@ -1,0 +1,34 @@
+# Kata yang suaranya dibuat utuh untuk website (scripts/suara_web.py). Kata lain dirangkai dari suku kata.
+# Boleh ditambah: satu kata atau lebih per baris, huruf kecil. Jangan isi nama orang asli dari tim (repo publik).
+halo hai selamat pagi siang sore malam apa kabar baik terima kasih sama tolong maaf permisi silakan sampai jumpa
+ya iya tidak bukan belum sudah akan sedang bisa boleh harus jangan mau ingin perlu suka cinta sayang rindu benci takut
+aku saya kamu anda dia kami kita mereka ini itu sini situ sana siapa kenapa mengapa bagaimana kapan dimana mana berapa
+ayah ibu bapak mama papa kakak adik nenek kakek paman bibi om tante anak bayi suami istri keluarga teman sahabat guru murid siswa
+dokter perawat polisi tentara petani nelayan pedagang sopir kasir juri panitia peserta ketua anggota bos karyawan pasien tamu
+orang manusia laki perempuan pria wanita tuli dengar bicara isyarat bahasa tangan jari kamera suara huruf kata kalimat abjad
+isyara indonesia jakarta solo surakarta yogyakarta jogja bandung semarang surabaya malang bali medan sumatra jawa kalimantan sulawesi papua ugm
+rumah sekolah kampus kantor pasar toko warung restoran hotel masjid gereja apotek bank stasiun terminal bandara jalan kota desa negara dunia
+kamar dapur meja kursi pintu jendela lantai lampu kasur lemari kunci tas baju celana sepatu sandal topi jaket kacamata jam uang dompet
+buku pensil pulpen kertas tugas ujian nilai kelas pelajaran ilmu matematika kimia fisika biologi sejarah belajar mengajar baca tulis hitung gambar
+makan minum tidur bangun mandi pergi pulang datang masuk keluar duduk berdiri jalan lari lompat berhenti tunggu cepat lambat
+lihat melihat dengar mendengar bilang tanya jawab cerita bantu membantu beri ambil bawa simpan cari temu ketemu pakai buka tutup buat
+kerja bekerja main bermain nyanyi musik film foto video telepon pesan internet komputer laptop aplikasi teknologi inovasi lomba juara menang kalah
+nasi ayam ikan daging telur sayur buah roti mie bakso soto sate rendang gudeg tahu tempe sambal garam gula susu kopi teh air es jus
+apel jeruk pisang mangga semangka anggur nanas pepaya kelapa durian melon cabai tomat wortel bayam kentang jagung kacang
+lapar haus kenyang enak manis asin asam pahit pedas panas dingin hangat segar
+senang sedih marah kecewa bahagia bangga malu bosan capek lelah sakit sehat kuat lemah pusing demam batuk pilek obat luka darah
+kepala rambut mata telinga hidung mulut gigi lidah leher bahu dada perut punggung kaki lutut kulit hati jantung otak
+besar kecil tinggi rendah panjang pendek lebar sempit tebal tipis berat ringan penuh kosong baru lama tua muda
+bagus jelek indah cantik ganteng bersih kotor rapi mudah sulit susah benar salah penting murah mahal gratis aman bahaya
+merah kuning hijau biru putih hitam ungu oranye abu cokelat coklat warna
+nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas belas puluh seratus ratus seribu ribu juta
+hari minggu senin selasa rabu kamis jumat sabtu bulan tahun kemarin besok lusa sekarang nanti tadi pukul menit detik waktu
+januari februari maret april mei juni juli agustus september oktober november desember
+atas bawah kiri kanan depan belakang dalam luar dekat jauh tengah samping utara selatan timur barat
+matahari bintang langit awan hujan angin petir laut pantai gunung sungai danau hutan pohon bunga daun rumput tanah batu api
+kucing anjing burung ikan sapi kambing kuda gajah harimau singa monyet kelinci bebek semut nyamuk kupu ular
+mobil motor sepeda bus kereta pesawat kapal becak
+dan atau dengan untuk dari ke di pada oleh karena jika kalau tetapi tapi lalu kemudian juga hanya saja lagi masih sangat sekali lebih paling semua banyak sedikit
+setuju mengerti paham ingat lupa tahu kenal coba mulai selesai lanjut ulang hapus spasi berhasil gagal semangat hebat keren mantap sip oke
+nama alamat umur lahir hidup mati nikah agama islam kristen katolik hindu buddha allah tuhan doa puasa lebaran natal salam assalamualaikum
+budi siti agus dewi putri putra andi rina joko sari ahmad muhammad

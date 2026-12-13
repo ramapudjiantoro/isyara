@@ -87,9 +87,9 @@ def cek(folder: Path) -> list:
             for nama in json.loads(daftar.read_text(encoding="utf-8")).get("gambar", []):
                 if not (daftar.parent / nama).is_file():
                     masalah.append(f"contekan {sistem}/{nama} tidak ada")
-    kurang = [h for h in map(chr, range(65, 91)) if not (folder / "audio" / f"{h}.wav").is_file()]
-    if kurang:
-        masalah.append(f"suara huruf tidak ada: {', '.join(kurang)}")
+    for nama in ("huruf.bin", "kata.bin"):
+        if not (folder / "audio" / nama).is_file():
+            masalah.append(f"audio/{nama} tidak ada (jalankan suara_web.py)")
     for terlarang in ("tests", "uji.html"):
         if (folder / terlarang).exists():
             masalah.append(f"{terlarang} ikut tersalin (hanya untuk pengembang)")

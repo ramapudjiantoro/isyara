@@ -12,9 +12,6 @@
  "HAPUS_ULANG_TUNDA": 1.0,
  "HAPUS_ULANG_JEDA": 0.5,
  "GERAK_JEDA_FRAME": 5,
- "KATA_WAV": [
-  "halo"
- ],
  "sistem": [
   "sibi",
   "bisindo"

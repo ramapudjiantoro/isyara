@@ -10,8 +10,7 @@ membaca .joblib, jadi isinya disalin ke JSON biasa yang dibaca JavaScript di bro
 - teks isyarat kata dan angka-angka penyaring dari config.py.
 Juga menulis web/tests/uji_<sistem>.json: contoh landmark mentah + jawaban Python, supaya
 test JavaScript (node --test web/tests) bisa membuktikan hasil JS sama dengan Python.
-Huruf A-Z yang sudah punya WAV ikut disalin ke web/audio/ (cadangan kalau browser tidak punya
-suara bahasa Indonesia).
+Suara website (web/audio/*.bin) dibuat terpisah oleh scripts/suara_web.py.
 """
 import base64
 import json
@@ -20,7 +19,7 @@ import shutil
 import _path  # noqa: F401
 import numpy as np
 
-from isyara import config, dataset, fitur, kosakata, model, suara
+from isyara import config, dataset, fitur, kosakata, model
 
 WEB = config.ROOT / "web"
 JUMLAH_UJI = 1000  # baris acak per sistem untuk test paritas JS
@@ -83,24 +82,6 @@ def ekspor_uji(sistem: str, pipa) -> dict:
     return {"sistem": sistem, "kasus": kasus}
 
 
-def salin_suara() -> int:
-    tujuan = WEB / "audio"
-    tujuan.mkdir(parents=True, exist_ok=True)
-    jumlah = 0
-    for huruf in dataset.HURUF:
-        asal = config.AUDIO / suara.nama_berkas(huruf)
-        if asal.is_file():
-            shutil.copy2(asal, tujuan / f"{huruf}.wav")
-            jumlah += 1
-    (tujuan / "kata").mkdir(exist_ok=True)
-    for kata in config.KATA_SUARA_BAWAAN:  # kata demo (config): tetap bersuara tanpa suara Indonesia
-        asal = config.AUDIO / suara.nama_berkas(kata)
-        if asal.is_file():
-            shutil.copy2(asal, tujuan / "kata" / f"{kata}.wav")
-            jumlah += 1
-    return jumlah
-
-
 def salin_contekan() -> list:
     """aset/contekan/<sistem>.png (dipakai juga jendela laptop) -> web/contekan/."""
     tujuan = WEB / "contekan"
@@ -128,7 +109,6 @@ def main():
         "HAPUS_ULANG_TUNDA": config.HAPUS_ULANG_TUNDA,
         "HAPUS_ULANG_JEDA": config.HAPUS_ULANG_JEDA,
         "GERAK_JEDA_FRAME": config.GERAK_JEDA_FRAME,
-        "KATA_WAV": [k for k in config.KATA_SUARA_BAWAAN if (config.AUDIO / suara.nama_berkas(k)).is_file()],
         "sistem": [],
     }
     for sistem in dataset.SISTEM:
@@ -144,7 +124,6 @@ def main():
         print(f"{sistem.upper()}: {len(data['contoh_label'])} contoh, {len(data['kelas'])} kelas, "
               f"{len(uji['kasus'])} kasus uji")
     (WEB / "model" / "aturan.json").write_text(json.dumps(pengaturan, indent=1), encoding="utf-8")
-    print(f"Suara huruf disalin: {salin_suara()} berkas")
     ada = salin_contekan()
     print(f"Contekan disalin: {', '.join(ada) or '-'}"
           + ("" if len(ada) == len(dataset.SISTEM) else "  (yang belum ada: simpan di aset/contekan/<sistem>.png)"))

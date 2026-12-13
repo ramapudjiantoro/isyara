@@ -16,7 +16,7 @@ Webcam → OpenCV (ambil gambar) → MediaPipe (21 titik tangan)
 ```
 Analogi web: **frontend** = jendela OpenCV (video + subtitle), **backend** = script Python yang membaca tangan dan menebak isyarat, **"database"** = dataset CSV + file model hasil latih (read-only). Tidak ada server dan tidak butuh internet.
 
-## Versi website (cicilan 1, belum untuk HP)
+## Versi website (laptop dan HP)
 Model yang sama, berjalan di browser (HTML/CSS/JS biasa di folder `web/`, tanpa server dan tanpa build). Lihat **GUIDELINE A9 dan B16**.
 ```powershell
 cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
