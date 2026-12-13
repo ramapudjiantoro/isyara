@@ -22,7 +22,7 @@
   color-scheme: dark;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; touch-action: pan-x pan-y; } /* boleh menggulir, tidak boleh zoom (ketuk dua kali / cubit) */
 [hidden] { display: none !important; } /* atribut hidden harus menang dari display:flex di bawah */
 html, body { margin: 0; height: 100%; }
 body {
@@ -33,7 +33,7 @@ body {
   flex-direction: column;
   min-height: 100dvh;
 }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- atas ---------- */
 .atas {
@@ -64,6 +64,7 @@ button { font: inherit; color: inherit; }
 .panggung { grid-area: panggung; position: relative; background: #000; min-height: 240px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 /* Video mengisi seluruh area panggung (diperbesar melebihi resolusi kamera kalau layar lebih besar), tanpa terpotong. */
 #kanvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+#kanvas.balik { transform: scaleX(-1); } /* kamera belakang: lihat bukaKamera() di app.js */
 .chip {
   position: absolute; display: flex; align-items: center; gap: 8px;
   background: rgba(13, 17, 23, .72); backdrop-filter: blur(6px);
@@ -121,6 +122,10 @@ button { font: inherit; color: inherit; }
 kbd { font: 500 11px/1 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--redup); }
 .kecil { font-size: 13px; color: var(--redup); }
 
+/* Tombol Balik hanya untuk HP/tablet (layar sentuh): laptop cuma punya satu kamera. */
+.hanya-sentuh { display: none; }
+@media (hover: none) and (pointer: coarse) { .hanya-sentuh { display: inline-flex; } }
+
 /* ---------- contekan ---------- */
 .contekan { grid-area: contekan; background: var(--panel); border-left: 1px solid var(--garis); padding: 20px; overflow: auto; }
 .contekan-kepala { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
@@ -158,6 +163,8 @@ kbd { font: 500 11px/1 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--
   .kelompok { flex: 1 1 100%; }
   .kelompok .tombol { flex: 1 1 0; min-width: 0; padding: 4px 4px; }
   .tombol kbd { display: none; }
+  .tombol span { white-space: nowrap; }
   .panggung { min-height: 0; }
 }
+@media (max-width: 360px) { .kelompok { gap: 5px; } .kelompok .tombol { font-size: 9px; padding: 4px 1px; } } /* HP kecil: 5 tombol sebaris */
 /* HP tegak: area video mengisi sisa layar (tidak dipatok 3:4), video tetap utuh (object-fit: contain). */
