@@ -1,5 +1,7 @@
 # Isyara v2.0 (polished + website)
 
+**Coba langsung di browser: https://ramapudjiantoro.github.io/isyara/**
+
 **Isyara** membaca pose tangan dari **webcam**, lalu menampilkannya sebagai **subtitle** dan **suara**.
 
 > **Versi 2.0**: tampilan jendela kamera baru (font, ikon, panel, contekan) + versi **website** yang siap deploy. Saat dipisah (08-12-2026), akurasi, data, dan model sama persis dengan **Isyara v1.0**; sejak itu diperbarui terpisah.
