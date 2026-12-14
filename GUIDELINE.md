@@ -305,14 +305,14 @@ Website memakai model yang sama dengan aplikasi laptop, tapi berjalan di **brows
    ```
 3. Klik **Mulai kamera** (atau tekan **K**), lalu izinkan kamera. Tombol dan shortcut sama dengan aplikasi laptop (A6), termasuk **Kamera (K)** untuk mematikan/menyalakan kamera tanpa menutup halaman, kecuali Keluar (cukup tutup tab). Mode SIBI/BISINDO dipilih di kanan atas.
 4. **Tidak butuh internet dari pihak lain** (sejak 08-12-2026): MediaPipe versi browser, model tangan, dan font disimpan di `web/vendor/` (±27 MB, dicek SHA-256 dengan versi resmi). Halaman hanya memuat file dari alamatnya sendiri, jadi juga jalan offline kalau dibuka dari laptop (`localhost`). Video **tidak** dikirim ke mana pun.
-5. **Di HP:** buka https://ramapudjiantoro.github.io/isyara/ (kamera butuh HTTPS, T36). Tombol **Balik** berpindah kamera depan/belakang; tombol ini hanya muncul di layar sentuh. Halaman sengaja tidak bisa di-zoom supaya ketukan ganda tidak mengganggu; gambar contekan tetap bisa diperbesar dengan diketuk.
+5. **Di HP:** buka https://ndalemaitech.github.io/isyara/ (kamera butuh HTTPS, T36). Tombol **Balik** berpindah kamera depan/belakang; tombol ini hanya muncul di layar sentuh. Halaman sengaja tidak bisa di-zoom supaya ketukan ganda tidak mengganggu; gambar contekan tetap bisa diperbesar dengan diketuk.
 6. **Uji paritas (T35):** memastikan pembaca tangan versi browser memberi tebakan yang sama dengan versi Python. Peragakan beberapa huruf berganti-ganti selama ±30 detik:
    ```powershell
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
    & "$HOME\.venvs\isyara\Scripts\python.exe" scripts\rekam_uji_web.py --sistem sibi
    ```
    Lalu buka alamat `uji.html` yang dicetak di akhir. Syarat lulus: tebakan dan sisi tangan ≥95% sama. Rekaman ada di `data/uji_web/` dan **tidak ikut repo**, karena wajah perekam ikut terekam.
-7. **Deploy (v2.0):** buat paket website, lalu unggah **isi** foldernya ke hosting statis HTTPS (hosting: GitHub Pages, branch `gh-pages`, isinya = isi ZIP ini; kode sumber ada di branch `main`):
+7. **Deploy (v2.0):** buat paket website, lalu unggah **isi** foldernya ke hosting statis HTTPS (hosting: GitHub Pages di repo `ndalemaitech/isyara`, branch `gh-pages`, isinya = isi ZIP ini):
    ```powershell
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
    & "$HOME\.venvs\isyara\Scripts\python.exe" scripts\bikin_web.py

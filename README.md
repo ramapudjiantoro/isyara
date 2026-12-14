@@ -1,6 +1,6 @@
 # Isyara v2.0 (polished + website)
 
-**Coba langsung di browser: https://ramapudjiantoro.github.io/isyara/**
+**Coba langsung di browser: https://ndalemaitech.github.io/isyara/**
 
 **Isyara** membaca pose tangan dari **webcam**, lalu menampilkannya sebagai **subtitle** dan **suara**.
 
