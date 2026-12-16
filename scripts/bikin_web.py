@@ -33,7 +33,7 @@ from isyara import __version__ as VERSI
 
 REPO = Path(__file__).resolve().parents[1]
 WEB = REPO / "web"
-IKUT = ("index.html", "hp.html", "css", "js", "model", "audio", "contekan", "vendor")  # yang dibutuhkan pengunjung
+IKUT = ("index.html", "css", "js", "model", "audio", "contekan", "vendor")  # yang dibutuhkan pengunjung
 RILIS = Path.home() / "IsyaraRilis"
 
 

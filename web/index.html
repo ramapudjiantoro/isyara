@@ -8,18 +8,6 @@
        ganti baris meta di bawah dengan baris asli ini (versi siap HP juga disimpan di tag git mobile-siap-v2.0.2):
        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"> -->
   <meta name="viewport" content="width=1280">
-  <!-- BLOKIR HP (15-12-2026): HP/tablet langsung dialihkan ke hp.html (pesan "belum bisa dibuka di HP")
-       sebelum aplikasi dimuat. Laptop/desktop: kondisi di bawah salah, tidak terjadi apa-apa.
-       Untuk MENGAKTIFKAN LAGI tampilan HP: hapus <script> ini dan kembalikan baris viewport asli di atas. -->
-  <script>
-    (function () {
-      var ua = navigator.userAgent || "";
-      var hp = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|BlackBerry|IEMobile|Opera Mini/i.test(ua)
-        || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)                     // iPad (mengaku Mac)
-        || (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches); // layar sentuh saja
-      if (hp) location.replace("hp.html");
-    })();
-  </script>
   <meta name="theme-color" content="#0d1117">
   <title>Isyara</title>
   <meta name="description" content="Isyara mengenali abjad isyarat SIBI dan BISINDO dari kamera, lalu menuliskannya sebagai subtitle dan suara.">
