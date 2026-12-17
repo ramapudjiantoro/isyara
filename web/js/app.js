@@ -26,6 +26,7 @@ const keadaan = {
   sistem: "sibi", pengaturan: null, model: {}, detektor: {}, berkasMediapipe: null,
   penyaring: null, perangkai: null, suaraNyala: true, contekan: false, fps: 0, waktuLalu: 0,
   putaran: 0, kameraMati: false, gagal: 0,
+  deteksi: true, // tombol Deteksi (D): false = kamera tetap menyala, MediaPipe & model tidak dijalankan
   arah: "user", // kamera depan ("user") atau belakang ("environment")
   sumber: null, tiruan: null, pesanSampai: 0, jalan: false,
 };
@@ -185,7 +186,14 @@ async function prosesFrame(g) {
     t.i += 1;
     t.selesai = t.i >= t.gambar.length;
   }
-  if (gambarFrame(sumber)) {
+  const adaGambar = gambarFrame(sumber);
+  if (adaGambar && !keadaan.deteksi) {
+    // Deteksi mati: video tetap tampil, MediaPipe (pembaca tangan) dan model tidak dijalankan sama sekali.
+    const sekarang = performance.now();
+    if (keadaan.waktuLalu) keadaan.fps = 0.9 * keadaan.fps + 0.1 * (1000 / Math.max(sekarang - keadaan.waktuLalu, 1));
+    keadaan.waktuLalu = sekarang;
+    tampilkan(null, 0);
+  } else if (adaGambar) {
     const det = await detektor(sistem);
     if (!keadaan.jalan || g !== keadaan.putaran) return; // kamera dimatikan saat menunggu: jangan menggambar lagi
     waktuDeteksi = Math.max(waktuDeteksi + 1, performance.now());
@@ -224,6 +232,7 @@ let subtitleLama = null;
 function tampilkan(label, yakin, status = "") {
   const baca = $("baca");
   if (keadaan.kameraMati) { baca.textContent = "Kamera mati · tekan K untuk menyalakan"; baca.classList.remove("yakin"); }
+  else if (!keadaan.deteksi) { baca.textContent = "Deteksi tangan mati · tekan D untuk menyalakan"; baca.classList.remove("yakin"); }
   else if (label === null) { baca.textContent = "Tunjukkan tangan ke kamera"; baca.classList.remove("yakin"); }
   else {
     baca.innerHTML = "";
@@ -284,6 +293,7 @@ async function gantiSistem(sistem) {
 function aksi(nama) {
   if (nama === "kamera") { tombolKamera(); return; } // boleh sebelum kamera pernah dinyalakan
   if (nama === "balik") { balikKamera(); return; }
+  if (nama === "deteksi") { tombolDeteksi(); return; } // boleh kapan saja, juga saat kamera mati
   const p = keadaan.perangkai;
   if (!p) return;
   if (nama === "spasi") { const k = p.spasi(); if (keadaan.suaraNyala) suara.bunyikan(k); }
@@ -325,6 +335,18 @@ function matikanKamera(teksPesan, lama = 8000) {
   pesan(teksPesan, lama);
   tampilkan(null, 0);
   setTimeout(() => { if (keadaan.kameraMati && performance.now() >= keadaan.pesanSampai) $("pesan").hidden = true; }, lama + 50);
+}
+
+// ---------- tombol Deteksi (D): kamera TETAP menyala, hanya pembacaan tangan yang berhenti ----------
+function tombolDeteksi() {
+  keadaan.deteksi = !keadaan.deteksi;
+  const b = document.querySelector('[data-aksi="deteksi"]');
+  b.setAttribute("aria-pressed", String(keadaan.deteksi));
+  b.querySelector("use").setAttribute("href", keadaan.deteksi ? "#i-tangan" : "#i-tangan-mati");
+  b.querySelector("span").textContent = keadaan.deteksi ? "Deteksi" : "Deteksi mati";
+  if (keadaan.perangkai) { aturPerangkai(); keadaan.perangkai.terakhir = null; } // riwayat dikosongkan, subtitle tetap
+  pesan(keadaan.deteksi ? "Deteksi tangan menyala" : "Deteksi tangan dimatikan");
+  if (keadaan.perangkai) tampilkan(null, 0);
 }
 
 let sedangGantiKamera = false;
@@ -392,7 +414,7 @@ document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("cli
 $("contekan-gambar").addEventListener("click", () => $("contekan").classList.toggle("besar"));
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const peta = { " ": "spasi", Backspace: "hapus", c: "bersihkan", s: "suara", h: "contekan", f: "layar", k: "kamera" };
+  const peta = { " ": "spasi", Backspace: "hapus", c: "bersihkan", s: "suara", h: "contekan", f: "layar", k: "kamera", d: "deteksi" };
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === "m") {
     const urutan = keadaan.pengaturan?.sistem || [];

@@ -30,7 +30,7 @@ def test_tombol_di_luar_video_dan_di_dalam_kanvas(contekan, ukuran):
     t = Tampilan()
     kanvas = t.susun(np.zeros(ukuran + (3,), np.uint8), keadaan(contekan=contekan))
     _, _, lebar_video, tinggi_video = t.area_video
-    assert len(t.kotak) == 9
+    assert len(t.kotak) == 10
     for kode, x1, y1, x2, y2 in t.kotak:
         assert y1 >= tinggi_video, f"tombol {kode!r} menutupi video"
         assert 0 <= x1 < x2 <= lebar_video and y2 <= kanvas.shape[0], f"tombol {kode!r} keluar kanvas/panel"
@@ -151,7 +151,7 @@ def test_kamera_mati_tampil_beda_dan_tombol_tetap_bisa_diklik():
     a = t.susun(FRAME, keadaan(kamera=True, label=None)).copy()
     b = t.susun(np.zeros_like(FRAME), keadaan(kamera=False, label=None)).copy()
     assert not np.array_equal(a, b)
-    assert len(t.kotak) == 9 and any(k[0] == "k" for k in t.kotak)
+    assert len(t.kotak) == 10 and any(k[0] == "k" for k in t.kotak)
 
 
 def _batas_teks_putih(kanvas, y0, y1, x0, x1):
@@ -198,3 +198,32 @@ def test_petunjuk_keyboard_tidak_menabrak_ikon(lebar):
         kiri_petunjuk = x2 - 5 * s - fk.getlength(tb.kunci)
         kanan_ikon = (x1 + x2) / 2 + 12 * s
         assert kiri_petunjuk >= kanan_ikon, f"petunjuk {tb.kunci!r} menabrak ikon tombol {kode!r}"
+
+
+def test_tombol_deteksi_tepat_di_samping_kamera_dan_berganti_saat_mati():
+    """Revisi klien 17-12-2026: deteksi tangan bisa dimatikan (tombol d) sementara kamera tetap menyala."""
+    nyala = daftar_tombol("sibi", "bisindo", True, False, True, True)
+    mati = daftar_tombol("sibi", "bisindo", True, False, True, False)
+    d_nyala = next(x for x in nyala if x.kode == "d")
+    d_mati = next(x for x in mati if x.kode == "d")
+    assert (d_nyala.teks, d_nyala.jenis, d_nyala.ikon) == ("Deteksi", "aktif", "deteksi")
+    assert (d_mati.teks, d_mati.jenis, d_mati.ikon) == ("Deteksi mati", "biasa", "deteksi_mati")
+    assert "deteksi_mati" in tampilan.IKON_CORET
+    t = Tampilan()
+    t.susun(FRAME, keadaan())
+    kode = [k[0] for k in t.kotak]
+    assert kode.index("d") == kode.index("k") + 1, "tombol Deteksi tepat di samping tombol Kamera"
+
+
+def test_deteksi_mati_tampil_beda_dan_video_tetap_tampil():
+    t = Tampilan()
+    lain = "bisindo"
+    nyala = Keadaan("sibi", "HALO", daftar_tombol("sibi", lain, True, False, True, True), None, 0.0, 24.0, "", False)
+    mati = Keadaan("sibi", "HALO", daftar_tombol("sibi", lain, True, False, True, False), None, 0.0, 24.0, "", False,
+                   deteksi=False)
+    a = t.susun(FRAME, nyala).copy()
+    b = t.susun(FRAME, mati).copy()
+    assert not np.array_equal(a, b)
+    _, _, L, T = t.area_video
+    tengah = b[T // 2 - 20:T // 2 + 20, L // 2 - 20:L // 2 + 20]
+    assert (tengah == 90).all(), "video kamera tetap tampil saat deteksi mati"

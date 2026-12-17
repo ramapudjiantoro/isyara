@@ -15,7 +15,7 @@ from typing import NamedTuple
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from isyara import config
 
@@ -51,9 +51,11 @@ class Tombol(NamedTuple):
 IKON = {"ganti": "", "spasi": "", "hapus": "", "bersihkan": "", "suara": "",
         "bisu": "", "contekan": "", "layar": "", "keluar": "",
         "kamera": chr(0xE714), "kamera_mati": chr(0xE714)}
+# Ikon yang DIGAMBAR sendiri (tidak ada di font ikon Windows): telapak tangan terbuka untuk tombol Deteksi.
+IKON_GAMBAR = {"deteksi", "deteksi_mati"}
 # Ikon yang diberi garis coret (font ikon Windows tidak punya "kamera mati" yang pasti sama di Windows 10
-# dan 11, jadi dibuat sendiri dari ikon kamera).
-IKON_CORET = {"kamera_mati"}
+# dan 11, jadi dibuat sendiri dari ikon kamera; "deteksi mati" = telapak tangan dicoret).
+IKON_CORET = {"kamera_mati", "deteksi_mati"}
 FONT_IKON = ("SegoeIcons.ttf", "segmdl2.ttf")
 
 
@@ -69,6 +71,7 @@ class Keadaan(NamedTuple):
     contekan: bool = False
     status: str = ""  # "" = dihitung, "gerak" = tangan belum diam (tebakan belum dihitung, T37)
     kamera: bool = True  # False = kamera dimatikan pengguna (tombol k)
+    deteksi: bool = True  # False = deteksi tangan dimatikan (tombol d); kamera tetap menyala
 
 
 @lru_cache(maxsize=64)
@@ -99,6 +102,35 @@ def font_ikon(ukuran: float):
         except OSError:
             continue
     return None
+
+
+@lru_cache(maxsize=16)
+def ikon_telapak(ukuran: int, warna: tuple) -> Image.Image:
+    """Ikon telapak tangan terbuka (garis luar saja, gaya sama dengan ikon lain), ukuran x ukuran piksel.
+
+    Digambar sekali dalam ukuran 8x lalu diperkecil supaya halus; hasilnya disimpan (cache), jadi tidak
+    membebani fps. Satuan di bawah = kotak 24x24 seperti ikon SVG di website.
+    """
+    k = 8
+    besar = 24 * k
+    isi = Image.new("L", (besar, besar), 0)
+    d = ImageDraw.Draw(isi)
+    u = lambda v: v * k  # noqa: E731  (satuan 24 -> piksel besar)
+    # Telapak
+    d.rounded_rectangle((u(6.2), u(10.5), u(19.2), u(22.5)), radius=u(4.5), fill=255)
+    # Empat jari tegak, sedikit renggang (telunjuk, tengah, manis, kelingking)
+    for x, atas in ((6.2, 4.6), (9.5, 2.0), (12.8, 3.0), (16.1, 6.0)):
+        d.rounded_rectangle((u(x), u(atas), u(x + 3.1), u(14)), radius=u(1.55), fill=255)
+    # Ibu jari: miring ke kiri bawah
+    d.line((u(7.5), u(16.5), u(3.2), u(11.2)), fill=255, width=round(u(3.1)))
+    for x, y in ((7.5, 16.5), (3.2, 11.2)):
+        d.ellipse((u(x - 1.55), u(y - 1.55), u(x + 1.55), u(y + 1.55)), fill=255)
+    # Garis luar = bentuk penuh dikurangi bentuk yang dikikis selebar garis
+    dalam = isi.filter(ImageFilter.MinFilter(15))
+    garis = ImageChops.subtract(isi, dalam).resize((ukuran, ukuran), Image.LANCZOS)
+    hasil = Image.new("RGBA", (ukuran, ukuran), warna + (0,))
+    hasil.putalpha(garis)
+    return hasil
 
 
 def path_contekan(sistem: str) -> Path:
@@ -253,8 +285,13 @@ class Tampilan:
                                 width=max(1, int(1.5 * s)))
             tengah = (x1 + x2) / 2
             fi = font_ikon(22 * s)
-            if fi is not None and t.ikon in IKON:
-                d.text((tengah, y1 + 18 * s), IKON[t.ikon], font=fi, fill=warna, anchor="mm")
+            if fi is not None and (t.ikon in IKON or t.ikon in IKON_GAMBAR):
+                if t.ikon in IKON_GAMBAR:
+                    uk = int(round(26 * s))
+                    ikon = ikon_telapak(uk, warna)
+                    g.paste(ikon, (int(tengah - uk / 2), int(y1 + 18 * s - uk / 2)), ikon)
+                else:
+                    d.text((tengah, y1 + 18 * s), IKON[t.ikon], font=fi, fill=warna, anchor="mm")
                 if t.ikon in IKON_CORET:
                     d.line((tengah - 13 * s, y1 + 7 * s, tengah + 13 * s, y1 + 29 * s), fill=warna,
                            width=max(2, int(2.2 * s)))
@@ -313,6 +350,8 @@ class Tampilan:
         # Chip di atas video: kiri atas = mode + huruf terbaca, kanan atas = fps.
         if not k.kamera:
             baca = (("Kamera mati", REDUP, "SemiBold", 17), ("tekan K untuk menyalakan", REDUP, "Medium", 15))
+        elif not k.deteksi:
+            baca = (("Deteksi tangan mati", REDUP, "SemiBold", 17), ("tekan D untuk menyalakan", REDUP, "Medium", 15))
         elif k.label is None:
             baca = (("Tunjukkan tangan ke kamera", REDUP, "Medium", 17),)
         elif k.status == "gerak":

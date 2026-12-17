@@ -15,6 +15,7 @@ Tombol di panel bawah (klik mouse, atau keyboard):
     Suara (s)       = suara nyala/mati            Contekan (h)    = gambar abjad mode aktif
     Layar (f)       = layar penuh nyala/mati      Keluar (q)      = keluar (atau tutup jendela dengan X)
     Kamera (k)      = kamera mati/nyala (saat mati, webcam benar-benar dilepas; subtitle tetap; v2.0)
+    Deteksi (d)     = deteksi tangan mati/nyala; kamera TETAP menyala, MediaPipe & model berhenti (v2.0.3)
 Tampilan (font, panel, contekan) digambar oleh src/isyara/tampilan.py.
 """
 import argparse
@@ -35,7 +36,8 @@ from isyara.tombol import PapanTombol, jendela_ditutup
 JUDUL = "Isyara"
 
 
-def daftar_tombol(sistem: str, lain: str, suara_nyala: bool, contekan: bool, kamera: bool = True) -> tuple:
+def daftar_tombol(sistem: str, lain: str, suara_nyala: bool, contekan: bool, kamera: bool = True,
+                  deteksi: bool = True) -> tuple:
     """Tombol di panel bawah. Kode = tombol keyboard yang sama (klik dan keyboard menjalankan hal yang sama)."""
     return (
         Tombol("m", f"Ke {lain.upper()}" if lain != sistem else sistem.upper(), "M", ikon="ganti"),
@@ -44,6 +46,8 @@ def daftar_tombol(sistem: str, lain: str, suara_nyala: bool, contekan: bool, kam
         Tombol("c", "Bersihkan", "C", ikon="bersihkan"),
         Tombol("k", "Kamera" if kamera else "Kamera mati", "K", "aktif" if kamera else "biasa",
                "kamera" if kamera else "kamera_mati"),
+        Tombol("d", "Deteksi" if deteksi else "Deteksi mati", "D", "aktif" if deteksi else "biasa",
+               "deteksi" if deteksi else "deteksi_mati"),
         Tombol("s", "Suara" if suara_nyala else "Bisu", "S", "aktif" if suara_nyala else "biasa",
                "suara" if suara_nyala else "bisu"),
         Tombol("h", "Contekan", "H", "aktif" if contekan else "biasa", "contekan"),
@@ -144,13 +148,18 @@ def jalankan(args) -> dict:
     pesan, pesan_sampai = "", 0.0
     depan_sampai = None  # jendela dipaksa di depan sampai detik ini (frame pertama)
     kamera_nyala, layar_mati = True, None  # tombol k: saat mati, webcam dilepas dan video diganti layar gelap
+    deteksi_nyala = True  # tombol d: saat mati, video tetap tampil tapi MediaPipe & model tidak dijalankan
     if args.layar_penuh:
         layar_penuh = True
         cv2.setWindowProperty(JUDUL, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
 
     while True:
         label, yakin, status = None, 0.0, ""
-        if kamera_nyala:
+        if kamera_nyala and not deteksi_nyala:
+            frame = baca_frame(cap)  # deteksi mati: video tetap tampil, MediaPipe & model tidak dijalankan
+            if frame is None:
+                raise RuntimeError("Frame gagal dibaca. Kamera terputus? (T06)")
+        elif kamera_nyala:
             frame = baca_frame(cap)
             if frame is None:
                 raise RuntimeError("Frame gagal dibaca. Kamera terputus? (T06)")
@@ -185,9 +194,11 @@ def jalankan(args) -> dict:
         waktu_lalu = sekarang
         keadaan = Keadaan(
             sistem=sistem, subtitle=perangkai.teks,
-            tombol=daftar_tombol(sistem, sistem_berikutnya(sistem, paket), suara_nyala, contekan, kamera_nyala),
+            tombol=daftar_tombol(sistem, sistem_berikutnya(sistem, paket), suara_nyala, contekan, kamera_nyala,
+                                 deteksi_nyala),
             label=None if label is None else teks_kata[sistem].get(label, label), yakin=yakin, fps=fps,
             pesan=pesan if sekarang < pesan_sampai else "", contekan=contekan, status=status, kamera=kamera_nyala,
+            deteksi=deteksi_nyala,
         )
         kanvas = tampilan.susun(frame, keadaan, papan.mouse)
         papan.atur(tampilan.kotak)
@@ -248,6 +259,14 @@ def jalankan(args) -> dict:
                 except RuntimeError:
                     pesan = "Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakai kamera."
             # Riwayat tebakan dikosongkan supaya huruf sebelum kamera mati tidak terbawa; subtitle tetap.
+            penyaring, perangkai.terakhir = Penyaring(), None
+            pemantau[sistem].riwayat.clear()
+            pesan_sampai = sekarang + 2.0
+        elif tombol == ord("d"):
+            # Kamera tetap menyala; hanya pembacaan tangan (MediaPipe + model) yang berhenti / jalan lagi.
+            deteksi_nyala = not deteksi_nyala
+            pesan = "Deteksi tangan menyala" if deteksi_nyala else "Deteksi tangan dimatikan"
+            # Riwayat tebakan dikosongkan supaya huruf sebelum deteksi mati tidak terbawa; subtitle tetap.
             penyaring, perangkai.terakhir = Penyaring(), None
             pemantau[sistem].riwayat.clear()
             pesan_sampai = sekarang + 2.0
