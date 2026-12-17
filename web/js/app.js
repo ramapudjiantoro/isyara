@@ -447,7 +447,6 @@ $("tombol-mulai").addEventListener("click", async () => {
 
 const siapModel = muatSemua().then(() => {
   $("status-muat").textContent = "Siap.";
-  suara.muatLatar(); // paket kata menyusul setelah pembaca tangan siap
 }).catch((e) => {
   console.error(e);
   $("status-muat").textContent = `Gagal memuat: ${e.message}. Periksa koneksi internet, lalu muat ulang halaman.`;
