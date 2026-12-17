@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isyara · dengar suara (alat pengembang)</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0d1117; color: #f0f6fc; margin: 24px; max-width: 900px; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; color: #8b949e; margin-top: 22px; }
+  button { background: #1f262e; color: #f0f6fc; border: 1px solid #30363d; border-radius: 8px; padding: 8px 12px; margin: 3px; font-size: 15px; cursor: pointer; }
+  button:hover { border-color: #2dd4bf; } #status { color: #2dd4bf; }
+  input { background: #1f262e; color: #f0f6fc; border: 1px solid #30363d; border-radius: 8px; padding: 8px; font-size: 15px; width: 260px; }
+</style>
+</head>
+<body>
+<h1>Dengar suara website Isyara</h1>
+<p>Alat pengembang (tidak ikut ke website live). Klik tombol untuk mendengar. <span id="status">Memuat…</span></p>
+<h2>Huruf (saat mengeja)</h2><div id="huruf"></div>
+<h2>Kata di daftar (dibaca utuh)</h2><div id="kata"></div>
+<h2>Nama yang dieja lalu SPASI</h2><div id="nama"></div>
+<h2>Coba kata sendiri</h2>
+<input id="teks" placeholder="ketik kata, lalu Enter"> <button id="coba">Ucapkan</button>
+<script type="module">
+  import * as suara from "./js/suara.js";
+  const $ = (id) => document.getElementById(id);
+  const tombol = (wadah, label, kejadian) => {
+    const b = document.createElement("button"); b.textContent = label;
+    b.onclick = () => { suara.siapkan(); suara.bunyikan(kejadian); };
+    $(wadah).append(b);
+  };
+  for (const h of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") tombol("huruf", h, { jenis: "huruf", teks: h });
+  for (const k of ["halo", "terima kasih", "selamat pagi", "apa kabar", "nama saya", "aku sayang kamu", "maaf", "tolong",
+    "indonesia", "isyarat", "bahasa", "teman", "sekolah", "makan", "senang", "juara", "inovasi", "tuli", "keluarga", "sampai jumpa"])
+    tombol("kata", k, { jenis: "spasi", teks: k.toUpperCase() });
+  for (const k of ["RAMA", "BUDI", "DEWI", "TOMO", "WIDYA", "GALANG", "PRIMA", "ISYARA", "UGM", "BMT"])
+    tombol("nama", k, { jenis: "spasi", teks: k });
+  const coba = () => { suara.siapkan(); suara.bunyikan({ jenis: "spasi", teks: $("teks").value }); };
+  $("coba").onclick = coba;
+  $("teks").onkeydown = (e) => { if (e.key === "Enter") coba(); };
+  suara.muat().then(() => { suara.muatLatar(); $("status").textContent = "Siap."; }).catch((e) => { $("status").textContent = `Gagal: ${e.message}`; });
+</script>
+</body>
+</html>

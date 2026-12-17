@@ -60,7 +60,7 @@ Dalam mode ini data dan model yang dipakai adalah folder repo itu sendiri.
 3. *Hasil ukur 08-12-2026* (paket ZIP dipasang lewat installer asli, kamera dan MediaPipe asli): menu tampil 7,0 dtk saat pertama kali setelah dipasang, 1,9 dtk berikutnya; klik MULAI sampai video 3,5–5,9 dtk; 16,8 fps; ganti SIBI ↔ BISINDO 0,1 dtk. Rincian start: import MediaPipe+OpenCV ±1,5 dtk, scikit-learn ±2,2 dtk, buka kamera + frame pertama ±1,8 dtk.
 4. *Kata demo HALO:* akurasi lintas sesi per huruf SIBI H/A/L/O 100%, BISINDO 98,4–100%; SPASI 99,3–99,7%. WAV "halo" ikut dikemas (`config.KATA_SUARA_BAWAAN`), jadi kata tetap terucap di laptop tanpa suara Indonesia. Hindari X, V, U, R, J, I/Y untuk demo singkat.
 
-**Demo website 30 detik (v2.0):** buka halaman **sebelum** juri datang, klik **Mulai kamera** dan izinkan kamera sekali (browser mengingatnya). Website tidak memuat apa pun dari luar (MediaPipe, model tangan, dan font ada di `web/vendor/`), jadi bisa dijalankan **tanpa internet** dari laptop: ekstrak `Isyara-web-2.0.3.zip` (hasil `bikin_web.py`) ke sebuah folder, misalnya `C:\IsyaraWeb`, lalu `python -m http.server 8765 --directory "C:\IsyaraWeb"` dan buka http://localhost:8765/. Diukur 08-12-2026: halaman siap 1,1 dtk (dari laptop sendiri). Eja H-A-L-O + SPASI seperti versi laptop; suaranya sama di semua perangkat (B16 langkah 7).
+**Demo website 30 detik (v2.0):** buka halaman **sebelum** juri datang, klik **Mulai kamera** dan izinkan kamera sekali (browser mengingatnya). Website tidak memuat apa pun dari luar (MediaPipe, model tangan, dan font ada di `web/vendor/`), jadi bisa dijalankan **tanpa internet** dari laptop: ekstrak `Isyara-web-2.0.4.zip` (hasil `bikin_web.py`) ke sebuah folder, misalnya `C:\IsyaraWeb`, lalu `python -m http.server 8765 --directory "C:\IsyaraWeb"` dan buka http://localhost:8765/. Diukur 08-12-2026: halaman siap 1,1 dtk (dari laptop sendiri). Eja H-A-L-O + SPASI seperti versi laptop; suaranya sama di semua perangkat (B16 langkah 7).
 
 **Membuat paket untuk tim (Rama):**
 ```powershell
@@ -298,7 +298,7 @@ Website memakai model yang sama dengan aplikasi laptop, tapi berjalan di **brows
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
    & "$HOME\.venvs\isyara\Scripts\python.exe" scripts\ekspor_web.py
    ```
-   Isinya: `web/model/*.json` dan gambar contekan. Suara dibuat terpisah dengan `scripts\suara_web.py`, hanya kalau `aset/kata_umum.txt` berubah.
+   Isinya: `web/model/*.json` dan gambar contekan. Suara dibuat terpisah dengan `scripts\suara_web.py` (venv build `isyara-suara`, butuh internet), hanya kalau `aset/kata_umum.txt` berubah.
 2. Jalankan server kecil, lalu buka **http://localhost:8765/web/** di Chrome atau Edge:
    ```powershell
    cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
@@ -800,7 +800,7 @@ Analogi web: aplikasi laptop adalah "backend Python". Versi website adalah **fro
 | Fitur 37 / 103 angka | `src/isyara/fitur.py` | `web/js/fitur.js` (terjemahan baris per baris) |
 | Model kNN | `models/*.joblib` | `web/js/model.js` + `web/model/*.json` |
 | Penyaring + subtitle | `penyaring.py` | `web/js/penyaring.js` |
-| Suara | WAV Andika + winsound | rekaman Andika yang sama (`web/audio/*.bin`), diputar `web/js/suara.js` |
+| Suara | WAV Andika + winsound | rekaman suara neural "Gadis" (`web/audio/*.bin`, MP3), diputar `web/js/suara.js` (sejak v2.0.4, T56) |
 
 1. **Ekspor model.** Browser tidak bisa membaca `.joblib`, jadi isinya disalin ke JSON: angka penyetara skala, PCA (BISINDO), dan semua contoh latih kNN.
 ```python
@@ -822,6 +822,19 @@ Analogi web: aplikasi laptop adalah "backend Python". Versi website adalah **fro
 5. **Tidak boleh membeku diam-diam (T49, 13-12-2026):** satu frame yang gagal dibaca dilewati, bukan menghentikan aplikasi. Gagal 10 kali berturut-turut: pembaca tangan dibuat ulang. Gagal 30 kali, atau kamera terputus: kamera dimatikan dan muncul pesan *"Tekan K"*; subtitle tetap ada. Pembaca tangan tiap mode juga hanya dimuat sekali (T50).
 6. **Kamera belakang (T53):** gambar untuk pembaca tangan selalu dicerminkan, sama seperti saat latihan, karena BISINDO bergantung pada kiri-kanan. Yang dibalik hanya tampilannya.
 7. **Suara sama di semua perangkat (T52, 13-12-2026):** suara bawaan HP berbeda-beda (ada yang membaca "huruf besar H"), jadi website tidak memakainya lagi. `scripts/suara_web.py` merekam suara Andika ke dua paket: `huruf.bin` (A–Z + "halo", dimuat di awal) dan `kata.bin` (±600 kata umum dari `aset/kata_umum.txt` + 1.210 suku kata, ±7 MB, dimuat di latar belakang). Kata yang tidak ada di daftar dirangkai dari suku kata, misalnya "rama" = "ra" + "ma": suaranya sama, tapi sedikit lebih kaku daripada kata utuh. Supaya sebuah kata terdengar mulus, tambahkan ke `kata_umum.txt` lalu jalankan skripnya.
+   **Diperbarui v2.0.4 (17-12-2026, T56):** klien menilai suaranya jelek dan kadang ngawur. Penyebabnya dua: rekaman Andika dikompres 4-bit (ADPCM; diukur berdesis, SNR 19–25 dB) dan suku kata yang direkam terpisah terdengar patah saat dirangkai. Sekarang:
+   - **Sumber suara = suara neural Microsoft "Gadis" (`id-ID-GadisNeural`)**, dibuat sekali saat build lewat alat `edge-tts`, disimpan sebagai **MP3 24 kHz** (dibaca browser sendiri lewat `decodeAudioData`, tanpa library). Website tetap tidak memuat apa pun dari luar dan tetap sama di semua perangkat.
+   - Cara membuat ulang (laptop Windows, butuh internet; alat build di venv terpisah supaya venv aplikasi tidak berubah):
+     ```powershell
+     cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
+     & "$HOME\.venvs\isyara-suara\Scripts\python.exe" scripts\suara_web.py
+     ```
+     (Sekali saja sebelumnya: `py -3.11 -m venv "$HOME\.venvs\isyara-suara"` lalu `& "$HOME\.venvs\isyara-suara\Scripts\python.exe" -m pip install edge-tts`.)
+   - **Daftar kata diperbanyak** dari ±600 menjadi ±1.500 kata + ±250 nama depan umum (`aset/kata_umum.txt`). Kata di daftar dibaca utuh dan natural. Huruf dibacakan lewat nama hurufnya ("be", "ha", "zet") supaya tidak terdengar seperti huruf Inggris.
+   - Kata di luar daftar tetap dirangkai dari suku kata, tetapi disilangkan pelan 25 ms (*crossfade*) supaya tidak patah. Hening di ujung dibuang dan volume disamakan di browser (`rapikan()` di `suara.js`), dengan ambang lunak supaya desis awal "s"/"h" tidak terpotong.
+   - Huruf A–Z sudah di-decode saat halaman dimuat, jadi saat mengeja suaranya langsung keluar.
+   - `web/dengar.html` = halaman pengembang untuk mendengar semua huruf, contoh kata, dan nama (buka lewat `http://localhost:8765/web/dengar.html`); tidak ikut ke website live.
+   - **Catatan izin:** `edge-tts` memakai layanan "Read Aloud" Microsoft Edge. Untuk lomba non-komersial wajar; kalau nanti dipakai komersial, pakai Azure Speech resmi (suara yang sama, ada kuota gratis).
 8. **Aturan:** kalau `fitur.py`, `penyaring.py`, atau model berubah, `fitur.js`/`penyaring.js` ikut diubah, `ekspor_web.py` dijalankan ulang, dan `node --test` harus lulus.
 
 ---

@@ -90,7 +90,7 @@ def cek(folder: Path) -> list:
     for nama in ("huruf.bin", "kata.bin"):
         if not (folder / "audio" / nama).is_file():
             masalah.append(f"audio/{nama} tidak ada (jalankan suara_web.py)")
-    for terlarang in ("tests", "uji.html"):
+    for terlarang in ("tests", "uji.html", "dengar.html"):
         if (folder / terlarang).exists():
             masalah.append(f"{terlarang} ikut tersalin (hanya untuk pengembang)")
     return masalah

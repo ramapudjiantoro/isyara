@@ -1,57 +1,94 @@
-// Suara Isyara: SATU suara (rekaman "Microsoft Andika") untuk semua perangkat. Suara bawaan browser/HP
-// sengaja tidak dipakai, karena tiap perangkat membaca berbeda (ada yang menyebut "huruf besar H", T52).
-// Isi web/audio/ dibuat scripts/suara_web.py: huruf.bin (A-Z + kata demo) dan kata.bin (kata umum + suku kata).
-// Kata yang tidak ada di daftar dirangkai dari suku kata: "rama" -> "ra" + "ma".
+// Suara Isyara: SATU suara (rekaman suara neural "Gadis", id-ID) untuk semua perangkat. Suara bawaan
+// browser/HP sengaja tidak dipakai, karena tiap perangkat membaca berbeda (ada yang menyebut "huruf besar H", T52).
+// Isi web/audio/ dibuat scripts/suara_web.py: huruf.bin (A-Z + kata demo) dan kata.bin (kata umum + suku kata),
+// berisi potongan MP3 (T56: dulu ADPCM 4-bit dari suara Andika, berdesis). MP3 dibaca browser sendiri lewat
+// decodeAudioData, jadi tanpa library tambahan.
+// Kata yang tidak ada di daftar dirangkai dari suku kata: "tomo" -> "to" + "mo".
 
 const VERSI_URL = new URL(import.meta.url).search; // sama dengan app.js (T44)
-const JEDA_SAMBUNG = -0.04; // suku kata ditumpuk 40 ms supaya tidak patah-patah
-const klip = new Map();     // kunci -> {hz, bait, jadi}; "H", "halo", atau "-ha" (suku kata)
+const SAMBUNG = 0.025;  // suku kata ditumpuk 25 ms dan disilangkan pelan (crossfade) supaya tidak patah
+const PUNCAK = 0.89;    // semua klip disamakan volumenya ke puncak ini
+const klip = new Map(); // kunci -> {bait, jadi (AudioBuffer), janji}; "H", "halo", atau "-na" (suku kata)
 let ctx = null;
+let pengurai = null;    // OfflineAudioContext: bisa men-decode sebelum pengguna menyentuh layar
 let berbunyi = [];
 let giliran = 0;
 let muatKata = null;
 
 // ---------- paket suara ----------
-const LANGKAH = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97,
-  107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796,
-  876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428,
-  4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350,
-  22385, 24623, 27086, 29794, 32767];
-const GESER = [-1, -1, -1, -1, 2, 4, 6, 8];
+/** Isi file .bin -> daftar klip. Mengembalikan daftar kuncinya. */
+export function bacaPaket(buffer) {
+  const n = new DataView(buffer).getUint32(0, true);
+  const kepala = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n)));
+  if (kepala.versi !== 2 || kepala.format !== "mp3") throw new Error("paket suara versi lama: jalankan scripts/suara_web.py");
+  for (const [kunci, [mulai, panjang]] of Object.entries(kepala.klip)) {
+    klip.set(kunci, { bait: new Uint8Array(buffer, 4 + n + mulai, panjang) });
+  }
+  return Object.keys(kepala.klip);
+}
 
-/** IMA ADPCM 4-bit -> sampel -1..1. Kebalikan adpcm() di scripts/suara_web.py. */
-export function bongkar(bait) {
-  const hasil = new Float32Array(bait.length * 2);
-  let tebak = 0, i = 0;
-  for (let n = 0; n < hasil.length; n++) {
-    const k = n % 2 ? bait[n >> 1] >> 4 : bait[n >> 1] & 15;
-    const langkah = LANGKAH[i];
-    const naik = (langkah >> 3) + (k & 4 ? langkah : 0) + (k & 2 ? langkah >> 1 : 0) + (k & 1 ? langkah >> 2 : 0);
-    tebak = Math.max(-32768, Math.min(32767, k & 8 ? tebak - naik : tebak + naik));
-    i = Math.max(0, Math.min(88, i + GESER[k & 7]));
-    hasil[n] = tebak / 32768;
+/** Sampel hasil decode -> sampel tanpa hening di ujung, volume seragam, ujung dihaluskan (tanpa bunyi "klik"). */
+export function rapikan(sampel, hz) {
+  let puncak = 0;
+  for (const v of sampel) puncak = Math.max(puncak, Math.abs(v));
+  if (puncak === 0) return sampel;
+  // Ambang lunak (2% puncak): desis awal "s", "h", "f" tetap ikut, hening dan sisa MP3 dibuang.
+  const ambang = puncak * 0.02;
+  let awal = 0, akhir = sampel.length - 1;
+  while (awal < akhir && Math.abs(sampel[awal]) < ambang) awal++;
+  while (akhir > awal && Math.abs(sampel[akhir]) < ambang) akhir--;
+  awal = Math.max(0, awal - Math.round(hz * 0.015));
+  akhir = Math.min(sampel.length, akhir + Math.round(hz * 0.04));
+  const hasil = sampel.slice(awal, akhir);
+  const kali = PUNCAK / puncak;
+  const halus = Math.min(Math.round(hz * 0.005), hasil.length >> 1);
+  for (let i = 0; i < hasil.length; i++) {
+    let g = kali;
+    if (i < halus) g *= i / halus;
+    else if (i >= hasil.length - halus) g *= (hasil.length - 1 - i) / halus;
+    hasil[i] *= g;
   }
   return hasil;
 }
 
-/** Isi file .bin -> daftar klip. */
-export function bacaPaket(buffer) {
-  const n = new DataView(buffer).getUint32(0, true);
-  const { hz, klip: isi } = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n)));
-  for (const [kunci, [mulai, panjang]] of Object.entries(isi)) {
-    klip.set(kunci, { hz, bait: new Uint8Array(buffer, 4 + n + mulai, panjang) });
-  }
+function urai(bait) {
+  pengurai ??= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000);
+  const salinan = bait.slice().buffer; // decodeAudioData mengambil alih buffer-nya
+  return new Promise((ok, gagal) => {
+    const janji = pengurai.decodeAudioData(salinan, ok, gagal); // bentuk callback: Safari lama
+    janji?.catch?.(gagal);
+  });
+}
+
+/** Kunci -> AudioBuffer yang sudah dirapikan (di-decode sekali, lalu disimpan). */
+function siapkanKlip(kunci) {
+  const k = klip.get(kunci);
+  if (!k) return Promise.resolve(null);
+  k.janji ??= urai(k.bait).then((b) => {
+    const isi = rapikan(b.getChannelData(0), b.sampleRate);
+    const jadi = (ctx || pengurai).createBuffer(1, isi.length, b.sampleRate);
+    jadi.copyToChannel ? jadi.copyToChannel(isi, 0) : jadi.getChannelData(0).set(isi);
+    k.jadi = jadi;
+    return jadi;
+  }).catch((e) => { console.warn(`Suara "${kunci}" gagal di-decode`, e); k.janji = null; return null; });
+  return k.janji;
 }
 
 async function ambil(nama) {
   const r = await fetch(`audio/${nama}${VERSI_URL}`);
   if (!r.ok) throw new Error(`audio/${nama}: ${r.status}`);
-  bacaPaket(await r.arrayBuffer());
+  return bacaPaket(await r.arrayBuffer());
 }
 
-/** Dipanggil saat halaman dimuat. Huruf ditunggu; kata menyusul di latar belakang (halaman tidak menunggu). */
+/** Dipanggil saat halaman dimuat. Huruf ditunggu dan langsung di-decode (supaya bunyi tanpa jeda). */
 export async function muat() {
-  await ambil("huruf.bin");
+  const kunci = await ambil("huruf.bin");
+  await Promise.all(kunci.map(siapkanKlip));
+}
+
+/** Paket kata (+-15 MB) diunduh di latar SETELAH pembaca tangan siap, supaya tidak berebut sinyal dengan
+ *  MediaPipe di HP. Kalau kata dibutuhkan lebih dulu, ucapkan() memuatnya saat itu juga. */
+export function muatLatar() {
   muatDaftarKata();
 }
 
@@ -112,39 +149,59 @@ export function hentikan() {
   berbunyi = [];
 }
 
-function putar(daftar, jeda) {
-  let waktu = ctx.currentTime + 0.02;
-  for (const kunci of daftar) {
-    const k = klip.get(kunci);
-    if (!k) continue;
-    if (!k.jadi) {
-      const isi = bongkar(k.bait);
-      k.jadi = ctx.createBuffer(1, isi.length, k.hz);
-      k.jadi.copyToChannel(isi, 0);
-    }
-    const s = ctx.createBufferSource();
-    s.buffer = k.jadi;
-    s.connect(ctx.destination);
-    s.start(waktu);
-    berbunyi.push(s);
-    waktu += k.jadi.duration + jeda;
+/** Kata-kata (tiap kata = daftar AudioBuffer) -> dijadwalkan berurutan. Suku kata dalam SATU kata ditumpuk
+ *  25 ms dan disilangkan pelan (crossfade); antar-kata diberi jeda pendek seperti orang bicara. */
+function jadwalkan(kataKata) {
+  let waktu = ctx.currentTime + 0.01;
+  for (const bagian of kataKata) {
+    const sambung = bagian.length > 1 && bagian.suku;
+    bagian.forEach((b, i) => {
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      let ujung = s;
+      if (sambung) {
+        const g = ctx.createGain();
+        const masuk = i > 0, keluar = i < bagian.length - 1;
+        g.gain.setValueAtTime(masuk ? 0 : 1, waktu);
+        if (masuk) g.gain.linearRampToValueAtTime(1, waktu + SAMBUNG);
+        if (keluar) {
+          g.gain.setValueAtTime(1, waktu + b.duration - SAMBUNG);
+          g.gain.linearRampToValueAtTime(0, waktu + b.duration);
+        }
+        s.connect(g);
+        ujung = g;
+      }
+      ujung.connect(ctx.destination);
+      s.start(waktu);
+      berbunyi.push(s);
+      const lanjut = i < bagian.length - 1;
+      waktu += b.duration + (lanjut ? (sambung ? -SAMBUNG : 0.06) : 0); // kata tanpa vokal (BMT): huruf diberi jeda
+    });
+    waktu += 0.06;
   }
+}
+
+/** Teks -> kunci klip per kata. Huruf tunggal (kata=false) = satu klip. */
+function susun(teks, kata) {
+  if (!kata) return [[teks]];
+  return teks.split(/[^\p{L}]+/u).filter(Boolean).map((k) => potongan(k));
 }
 
 async function ucapkan(teks, kata) {
   if (!ctx) return;
   hentikan(); // jangan menumpuk antrean saat mengeja cepat
   const nomor = giliran;
+  const mulai = performance.now();
   if (ctx.state !== "running") ctx.resume().catch(() => {}); // iPhone menjeda suara setelah telepon / pindah aplikasi
-  if (!kata) { putar([teks], 0); return; }
-  const semua = teks.split(/[^\p{L}]+/u).filter(Boolean);
-  if (semua.some((k) => k.length > 1 && !klip.has(k.toLowerCase()))) {
-    const mulai = performance.now();
-    await muatDaftarKata();
-    if (nomor !== giliran || performance.now() - mulai > 3000) return; // sudah ada suara lain / terlalu terlambat
-  }
-  const daftar = semua.flatMap((k) => potongan(k));
-  putar(daftar, daftar[0]?.startsWith("-") ? JEDA_SAMBUNG : 0.03);
+  if (kata && teks.split(/[^\p{L}]+/u).some((k) => k.length > 1 && !klip.has(k.toLowerCase()))) await muatDaftarKata();
+  const kunci = susun(teks, kata);
+  const kataKata = await Promise.all(kunci.map(async (daftar) => {
+    const b = (await Promise.all(daftar.map(siapkanKlip))).filter(Boolean);
+    b.suku = daftar[0]?.startsWith("-");
+    return b;
+  }));
+  if (nomor !== giliran || performance.now() - mulai > 3000) return; // sudah ada suara lain / terlalu terlambat
+  jadwalkan(kataKata);
 }
 
 /** Kejadian dari Perangkai -> suara (sama seperti bunyikan() di scripts/jalankan.py). */
@@ -153,3 +210,6 @@ export function bunyikan(kejadian) {
   if (kejadian.jenis === "huruf") ucapkan(kejadian.teks, false);
   else if (kejadian.jenis === "kata" || kejadian.jenis === "spasi") ucapkan(kejadian.teks, true);
 }
+
+// Untuk uji otomatis & debugging dari console (tidak dipakai aplikasi).
+export const _uji = { klip, siapkanKlip, ucapkan, get ctx() { return ctx; } };
