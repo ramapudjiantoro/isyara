@@ -135,6 +135,7 @@ def susun(tujuan: Path):
             shutil.copy2(asal, tujuan / nama)
     kode = tempel_versi(tujuan)
     (tujuan / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages: kirim file apa adanya, tanpa Jekyll
+    (tujuan / "CNAME").write_text("isyara.site\n", encoding="utf-8")  # domain sendiri; tanpa ini deploy ulang memutus domain
     masalah = cek(tujuan)
     tanpa_kode = [f"js/{js.name}: import tanpa ?v=" for js in (tujuan / "js").glob("*.js")
                   if re.search(r'from "\./[^"?]+\.js"', js.read_text(encoding="utf-8"))]
