@@ -5,6 +5,7 @@
 
 const VERSI_URL = new URL(import.meta.url).search; // sama dengan app.js (T44)
 const JEDA_SAMBUNG = -0.04; // suku kata ditumpuk 40 ms supaya tidak patah-patah
+const JEDA_KATA = 0.06;     // jeda antar-kata saat kalimat dibaca ulang ("halo" ... "namaku")
 const klip = new Map();     // kunci -> {hz, bait, jadi}; "H", "halo", atau "-ha" (suku kata)
 let ctx = null;
 let berbunyi = [];
@@ -112,9 +113,20 @@ export function hentikan() {
   berbunyi = [];
 }
 
-function putar(daftar, jeda) {
+/** Kalimat -> [[kunci klip, jeda sesudahnya], ...]. Suku kata dalam satu kata ditumpuk, antar-kata diberi jeda. */
+export function antrean(kalimat, ada = (k) => klip.has(k)) {
+  const hasil = [];
+  for (const kata of kalimat.split(/[^\p{L}]+/u).filter(Boolean)) {
+    const bagian = potongan(kata, ada);
+    const sambung = bagian[0]?.startsWith("-") ? JEDA_SAMBUNG : 0.03;
+    bagian.forEach((kunci, i) => hasil.push([kunci, i === bagian.length - 1 ? JEDA_KATA : sambung]));
+  }
+  return hasil;
+}
+
+function putar(daftar) {
   let waktu = ctx.currentTime + 0.02;
-  for (const kunci of daftar) {
+  for (const [kunci, jeda] of daftar) {
     const k = klip.get(kunci);
     if (!k) continue;
     if (!k.jadi) {
@@ -136,15 +148,14 @@ async function ucapkan(teks, kata) {
   hentikan(); // jangan menumpuk antrean saat mengeja cepat
   const nomor = giliran;
   if (ctx.state !== "running") ctx.resume().catch(() => {}); // iPhone menjeda suara setelah telepon / pindah aplikasi
-  if (!kata) { putar([teks], 0); return; }
+  if (!kata) { putar([[teks, 0]]); return; }
   const semua = teks.split(/[^\p{L}]+/u).filter(Boolean);
   if (semua.some((k) => k.length > 1 && !klip.has(k.toLowerCase()))) {
     const mulai = performance.now();
     await muatDaftarKata();
     if (nomor !== giliran || performance.now() - mulai > 3000) return; // sudah ada suara lain / terlalu terlambat
   }
-  const daftar = semua.flatMap((k) => potongan(k));
-  putar(daftar, daftar[0]?.startsWith("-") ? JEDA_SAMBUNG : 0.03);
+  putar(antrean(teks)); // spasi: seluruh kalimat sejauh ini ("halo namaku"), dibaca ulang utuh
 }
 
 /** Kejadian dari Perangkai -> suara (sama seperti bunyikan() di scripts/jalankan.py). */

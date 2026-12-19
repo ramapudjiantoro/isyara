@@ -39,7 +39,7 @@ PERSENTIL_GERAK = 98
 
 # Pose PERINTAH (bukan huruf). Direkam dan dilatih seperti huruf (rekam.py --huruf SPASI,HAPUS),
 # tapi di aplikasi tidak ditulis sebagai teks, melainkan menjalankan perintah.
-LABEL_SPASI = "SPASI"   # pose buatan sendiri: tambah spasi, lalu ucapkan kata yang baru selesai
+LABEL_SPASI = "SPASI"   # pose buatan sendiri: tambah spasi, lalu baca ulang seluruh kalimat
 LABEL_HAPUS = "HAPUS"   # lima jari terbuka seperti tos: hapus huruf terakhir (koreksi typo)
 PERINTAH = (LABEL_SPASI, LABEL_HAPUS)
 # Pose HAPUS yang DITAHAN menghapus berulang, seperti menahan tombol backspace.

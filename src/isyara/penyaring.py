@@ -7,7 +7,7 @@ Model menebak ±30 kali per detik. Saat tangan berganti bentuk, tebakannya bisa 
   lagi (mis. "LL") setelah ada JEDA minimal 5 frame tanpa huruf stabil (tangan turun sebentar).
   Satu-dua frame ragu di tengah tidak dihitung jeda, supaya huruf tidak tergandakan sendiri.
 - Pose perintah (config.PERINTAH) mengikuti aturan yang sama, tapi tidak ditulis sebagai teks:
-  SPASI = tambah spasi + kembalikan kata yang baru selesai (untuk diucapkan),
+  SPASI = tambah spasi + kembalikan SELURUH kalimat sejauh ini (dibaca ulang utuh: "halo namaku"),
   HAPUS = hapus huruf terakhir. Kalau pose HAPUS DITAHAN, huruf terus terhapus seperti menahan
   tombol backspace: hapus 1 langsung, tunggu HAPUS_ULANG_TUNDA detik, lalu 1 lagi setiap
   HAPUS_ULANG_JEDA detik sampai tangan berganti pose atau turun.
@@ -71,7 +71,7 @@ class Penyaring:
 class Kejadian(NamedTuple):
     """Apa yang baru terjadi di subtitle. jenis: 'huruf', 'kata', 'spasi', atau 'hapus'."""
     jenis: str
-    teks: str  # huruf yang ditambah / kata isyarat / kata yang selesai dieja / potongan yang dihapus
+    teks: str  # huruf yang ditambah / kata isyarat / seluruh kalimat saat spasi / potongan yang dihapus
 
 
 class Perangkai:
@@ -131,12 +131,15 @@ class Perangkai:
         return Kejadian("kata", kata)
 
     def spasi(self):
-        """Tutup kata terakhir dengan spasi. Kembalikan Kejadian('spasi', kata), atau None kalau tidak ada kata."""
+        """Tutup kata terakhir dengan spasi. Kembalikan Kejadian('spasi', kalimat), atau None kalau tidak ada kata.
+
+        kalimat = SELURUH subtitle sejauh ini (bukan hanya kata terakhir), supaya dibaca ulang utuh:
+        H-A-L-O SPASI -> "HALO", lalu N-A-M-A-K-U SPASI -> "HALO NAMAKU".
+        """
         if not self.teks or self.teks.endswith(" "):
             return None
-        kata = self.teks.rsplit(" ", 1)[-1]
         self._tambah(" ")
-        return Kejadian("spasi", kata)
+        return Kejadian("spasi", " ".join(self.teks.split()))
 
     def hapus(self):
         """Hapus potongan terakhir: 1 huruf, 1 spasi, atau 1 kata isyarat utuh. None kalau subtitle kosong."""

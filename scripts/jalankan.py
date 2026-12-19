@@ -5,7 +5,7 @@ Jalankan:  python scripts/jalankan.py                     (mulai di SIBI)
            python scripts/jalankan.py --tanpa-suara --kamera 1 --layar-penuh
 
 Pose perintah (kalau sudah direkam & dilatih, lihat docs/03-kosakata.md):
-    pose SPASI         = tambah spasi, lalu kata yang baru selesai diucapkan utuh
+    pose SPASI         = tambah spasi, lalu SELURUH kalimat sejauh ini dibaca ulang ("halo", "halo namaku")
     pose HAPUS (tos)   = hapus huruf terakhir (atau satu isyarat kata utuh)
 Isyarat KATA (dibuat lewat Kelola Isyarat) langsung ditulis utuh dan diucapkan.
 

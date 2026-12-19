@@ -40,7 +40,7 @@ Tim bisa membuat isyarat **kata utuh** sendiri lewat menu **Kelola Isyarat** (GU
 Direkam dan dilatih seperti huruf (`rekam.py --huruf SPASI,HAPUS`), tapi tidak ditulis ke subtitle.
 | Label | Bentuk | Fungsi | Tangan |
 |:---|:---|:---|:---|
-| SPASI | Pose buatan Rama (wajib beda dari 26 huruf & HAPUS; semua perekam pakai pose yang sama) | Tambah spasi + ucapkan kata yang baru selesai | Satu |
+| SPASI | Pose buatan Rama (wajib beda dari 26 huruf & HAPUS; semua perekam pakai pose yang sama) | Tambah spasi + baca ulang seluruh kalimat ("halo" → "halo namaku") | Satu |
 | HAPUS | Lima jari terbuka & renggang, telapak ke kamera (seperti tos) | Hapus huruf terakhir | Satu |
 
 HAPUS rawan tertukar dengan **B** (B: jari rapat, jempol dilipat).

@@ -53,12 +53,22 @@ def eja(r, label_per_pose, frame_per_pose=12, jeda=6):
     return [k for k in hasil if k]
 
 
-def test_pose_spasi_menutup_kata_dan_mengembalikan_katanya():
+def test_pose_spasi_menutup_kata_dan_membaca_ulang_seluruh_kalimat():
     r = Perangkai()
-    kejadian = eja(r, list("HALO") + ["SPASI"] + list("ISYARA") + ["SPASI"])
-    assert r.teks == "HALO ISYARA "
-    assert [k.teks for k in kejadian if k.jenis == "spasi"] == ["HALO", "ISYARA"]
+    kejadian = eja(r, list("HALO") + ["SPASI"] + list("NAMAKU") + ["SPASI"] + list("RAMA") + ["SPASI"])
+    assert r.teks == "HALO NAMAKU RAMA "
+    assert [k.teks for k in kejadian if k.jenis == "spasi"] == ["HALO", "HALO NAMAKU", "HALO NAMAKU RAMA"]
     assert "SPASI" not in r.teks
+
+
+def test_spasi_membaca_ulang_isyarat_kata_dan_mengikuti_hapus_bersihkan():
+    r = Perangkai(teks_kata={"K001": "TERIMA KASIH"})
+    kejadian = eja(r, ["K001"] + list("BUDI") + ["SPASI"])
+    assert kejadian[-1] == Kejadian("spasi", "TERIMA KASIH BUDI")
+    eja(r, list("XY") + ["HAPUS", "HAPUS"] + list("YA") + ["SPASI"])  # typo dihapus: tidak ikut dibaca
+    assert r.spasi() is None and r.teks == "TERIMA KASIH BUDI YA "
+    r.bersihkan()
+    assert eja(r, list("OK") + ["SPASI"])[-1] == Kejadian("spasi", "OK")  # setelah bersihkan mulai dari awal
 
 
 def test_spasi_ganda_atau_di_awal_tidak_mengucapkan_apa_pun():

@@ -65,11 +65,21 @@ test("spasi, hapus, bersihkan", () => {
   assert.deepEqual(r.tambah("A"), { jenis: "huruf", teks: "A" });
 });
 
-test("pose SPASI menutup kata dan mengembalikan katanya", () => {
+test("pose SPASI menutup kata dan membaca ulang seluruh kalimat", () => {
   const r = new Perangkai();
-  const k = eja(r, [..."HALO", "SPASI", ..."ISYARA", "SPASI"]);
-  assert.equal(r.teks, "HALO ISYARA ");
-  assert.deepEqual(k.filter((x) => x.jenis === "spasi").map((x) => x.teks), ["HALO", "ISYARA"]);
+  const k = eja(r, [..."HALO", "SPASI", ..."NAMAKU", "SPASI", ..."RAMA", "SPASI"]);
+  assert.equal(r.teks, "HALO NAMAKU RAMA ");
+  assert.deepEqual(k.filter((x) => x.jenis === "spasi").map((x) => x.teks), ["HALO", "HALO NAMAKU", "HALO NAMAKU RAMA"]);
+});
+
+test("spasi membaca ulang isyarat kata, mengikuti hapus dan bersihkan", () => {
+  const r = new Perangkai({ teksKata: { K001: "TERIMA KASIH" } });
+  const k = eja(r, ["K001", ..."BUDI", "SPASI"]);
+  assert.deepEqual(k.at(-1), { jenis: "spasi", teks: "TERIMA KASIH BUDI" });
+  eja(r, [..."XY", "HAPUS", "HAPUS", ..."YA", "SPASI"]);
+  assert.equal(r.teks, "TERIMA KASIH BUDI YA ");
+  r.bersihkan();
+  assert.deepEqual(eja(r, [..."OK", "SPASI"]).at(-1), { jenis: "spasi", teks: "OK" });
 });
 
 test("pose HAPUS membetulkan typo", () => {

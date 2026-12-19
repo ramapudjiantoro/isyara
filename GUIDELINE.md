@@ -60,7 +60,7 @@ Dalam mode ini data dan model yang dipakai adalah folder repo itu sendiri.
 3. *Hasil ukur 08-12-2026* (paket ZIP dipasang lewat installer asli, kamera dan MediaPipe asli): menu tampil 7,0 dtk saat pertama kali setelah dipasang, 1,9 dtk berikutnya; klik MULAI sampai video 3,5–5,9 dtk; 16,8 fps; ganti SIBI ↔ BISINDO 0,1 dtk. Rincian start: import MediaPipe+OpenCV ±1,5 dtk, scikit-learn ±2,2 dtk, buka kamera + frame pertama ±1,8 dtk.
 4. *Kata demo HALO:* akurasi lintas sesi per huruf SIBI H/A/L/O 100%, BISINDO 98,4–100%; SPASI 99,3–99,7%. WAV "halo" ikut dikemas (`config.KATA_SUARA_BAWAAN`), jadi kata tetap terucap di laptop tanpa suara Indonesia. Hindari X, V, U, R, J, I/Y untuk demo singkat.
 
-**Demo website 30 detik (v2.0):** buka halaman **sebelum** juri datang, klik **Mulai kamera** dan izinkan kamera sekali (browser mengingatnya). Website tidak memuat apa pun dari luar (MediaPipe, model tangan, dan font ada di `web/vendor/`), jadi bisa dijalankan **tanpa internet** dari laptop: ekstrak `Isyara-web-2.0.3.zip` (hasil `bikin_web.py`) ke sebuah folder, misalnya `C:\IsyaraWeb`, lalu `python -m http.server 8765 --directory "C:\IsyaraWeb"` dan buka http://localhost:8765/. Diukur 08-12-2026: halaman siap 1,1 dtk (dari laptop sendiri). Eja H-A-L-O + SPASI seperti versi laptop; suaranya sama di semua perangkat (B16 langkah 7).
+**Demo website 30 detik (v2.0):** buka halaman **sebelum** juri datang, klik **Mulai kamera** dan izinkan kamera sekali (browser mengingatnya). Website tidak memuat apa pun dari luar (MediaPipe, model tangan, dan font ada di `web/vendor/`), jadi bisa dijalankan **tanpa internet** dari laptop: ekstrak `Isyara-web-2.0.5.zip` (hasil `bikin_web.py`) ke sebuah folder, misalnya `C:\IsyaraWeb`, lalu `python -m http.server 8765 --directory "C:\IsyaraWeb"` dan buka http://localhost:8765/. Diukur 08-12-2026: halaman siap 1,1 dtk (dari laptop sendiri). Eja H-A-L-O + SPASI seperti versi laptop; suaranya sama di semua perangkat (B16 langkah 7).
 
 **Membuat paket untuk tim (Rama):**
 ```powershell
@@ -159,7 +159,7 @@ Selain 26 huruf, ada dua pose **perintah**. Keduanya direkam dan dilatih persis 
 
 | Label | Bentuk | Fungsi di aplikasi |
 |:---|:---|:---|
-| **SPASI** | Pose buatan sendiri (ditentukan Rama) | Menambah spasi, lalu **kata yang baru selesai diucapkan utuh** |
+| **SPASI** | Pose buatan sendiri (ditentukan Rama) | Menambah spasi, lalu **seluruh kalimat sejauh ini dibaca ulang** ("halo", lalu "halo namaku") |
 | **HAPUS** | Lima jari terbuka dan renggang, telapak menghadap kamera (seperti tos) | Menghapus huruf terakhir (koreksi typo) |
 
 **Syarat pose SPASI:** harus jelas berbeda dari **semua 26 huruf** dan dari HAPUS. Pakai pose yang sama persis setiap kali, dan semua perekam (S01, S02, ...) memakai pose yang sama.
@@ -221,14 +221,14 @@ Program memeriksa empat hal:
 5. Bentuk huruf, lalu **tahan diam sekitar ½–1 detik**. Huruf masuk ke subtitle dan diucapkan. Selama tangan masih bergerak, huruf yang terbaca tampil abu-abu dengan tulisan *tahan diam…* dan belum dihitung (B10 langkah 1b). Jadi huruf tidak keluar duluan saat tangan masih menuju pose.
 6. Untuk huruf **kembar** (misalnya "LL"): turunkan tangan sebentar, lalu bentuk hurufnya lagi.
 7. **Pose perintah** ✅ (setelah direkam dan dilatih, A4c):
-   - **Pose SPASI**, tahan ±½ detik: spasi masuk ke subtitle, lalu **kata yang baru dieja diucapkan utuh**. Contoh: eja H-A-L-O, pose SPASI, laptop mengucapkan *"halo"*. Kata yang belum pernah diucapkan butuh ±1 detik untuk dibuat, tapi video tetap jalan. Kata yang sama berikutnya langsung terdengar.
+   - **Pose SPASI**, tahan ±½ detik: spasi masuk ke subtitle, lalu **seluruh kalimat di subtitle dibaca ulang** (sejak 19-12-2026, v2.0.5). Contoh: eja H-A-L-O, pose SPASI, laptop mengucapkan *"halo"*; lanjut eja N-A-M-A-K-U, pose SPASI, laptop mengucapkan *"halo namaku"*, dan seterusnya. Kalimat yang belum pernah diucapkan butuh ±1 detik untuk dibuat, tapi video tetap jalan. Untuk mulai kalimat baru, tekan **Bersihkan** (c). Kata yang dihapus dengan HAPUS tidak ikut dibaca.
    - **Pose HAPUS (tos)**: menghapus huruf terakhir. **Kalau ditahan, terus menghapus** seperti menahan tombol backspace: 1 huruf langsung, lalu kalau masih ditahan **1 detik** terus menghapus **2 huruf per detik**, sampai pose diganti atau tangan diturunkan. (Diperlambat 08-12-2026 karena sebelumnya, 0,6 detik lalu 4 huruf per detik, sering menghapus lebih dari yang diinginkan, T38.) Setelah menghapus, huruf pengganti bisa langsung diisyaratkan.
 8. Tombol (bisa **diklik** di panel bawah, atau lewat keyboard; huruf keyboard tertulis kecil di pojok tombol):
 
    | Ikon | Keyboard | Fungsi |
    |:---|:---|:---|
    | ⇄ Ke SIBI/BISINDO | **m** | ganti SIBI ↔ BISINDO (kalau model BISINDO sudah dilatih, A7) |
-   | ⎵ Spasi | **SPASI** | sama dengan pose SPASI (tambah spasi + ucapkan kata) |
+   | ⎵ Spasi | **SPASI** | sama dengan pose SPASI (tambah spasi + baca ulang seluruh kalimat) |
    | ⌫ Hapus | **BACKSPACE** | sama dengan pose HAPUS (hapus huruf terakhir) |
    | Penghapus · Bersihkan | **c** | bersihkan subtitle |
    | Kamera (dicoret saat mati) · Kamera | **k** | kamera mati/nyala. Saat mati, webcam benar-benar dilepas (lampu kamera padam), MediaPipe berhenti, video jadi gelap bertuliskan *Kamera mati*; subtitle tetap dan Spasi/Hapus/Bersihkan tetap bisa dipakai. Tekan lagi untuk menyalakan (±1 detik) |
@@ -627,10 +627,15 @@ Setiap frame di `scripts/jalankan.py` melewati urutan ini:
         self._tambah(stabil)
         return Kejadian("huruf", stabil)
 ```
-   - Perangkai mengembalikan **Kejadian**: `huruf` (huruf apa yang masuk), `kata` (isyarat kata apa yang masuk, A8), `spasi` (kata ejaan apa yang baru selesai), atau `hapus` (apa yang dihapus). Analogi web: seperti *event* yang dikirim backend ke frontend.
+   - Perangkai mengembalikan **Kejadian**: `huruf` (huruf apa yang masuk), `kata` (isyarat kata apa yang masuk, A8), `spasi` (seluruh kalimat di subtitle sejauh ini, untuk dibaca ulang), atau `hapus` (apa yang dihapus). Analogi web: seperti *event* yang dikirim backend ke frontend.
    - Subtitle disimpan sebagai daftar **potongan** (satu huruf, satu spasi, atau satu kata isyarat utuh). `teks_kata` berisi `{ID kata: teks}`, misalnya `{"K001": "HALO"}` (B13).
    - `kata()` menulis kata utuh lalu spasi; kalau sebelumnya ada ejaan yang belum diberi spasi, spasi ditambahkan dulu.
-   - `spasi()` mengambil kata terakhir, yaitu teks setelah spasi sebelumnya, lalu menambah spasi. Kalau subtitle kosong atau sudah berakhir dengan spasi, tidak terjadi apa-apa dan tidak ada suara.
+   - `spasi()` menambah spasi, lalu mengembalikan **seluruh subtitle** sejauh ini (spasi ganda dirapikan), bukan hanya kata terakhir. Jadi H-A-L-O SPASI → `"HALO"`, lalu N-A-M-A-K-U SPASI → `"HALO NAMAKU"` (sejak 19-12-2026, v2.0.5). Kalau subtitle kosong atau sudah berakhir dengan spasi, tidak terjadi apa-apa dan tidak ada suara.
+```python
+# Sumber: src/isyara/penyaring.py
+        self._tambah(" ")
+        return Kejadian("spasi", " ".join(self.teks.split()))
+```
    - `hapus()` membuang **satu potongan terakhir**: satu huruf, satu spasi, atau satu kata isyarat utuh.
    - **HAPUS yang ditahan** (07-12-2026) mengecualikan aturan "sekali saja", meniru tombol backspace yang ditahan:
 ```python
@@ -821,7 +826,13 @@ Analogi web: aplikasi laptop adalah "backend Python". Versi website adalah **fro
 4. **Yang belum terbukti sepenuhnya:** titik tangan browser vs Python pada banyak frame (T35). Pada frame H asli selisihnya rata-rata 3,4 piksel (gambar 1190×670). Uji lengkap: `rekam_uji_web.py` + `web/uji.html` (A9 langkah 6).
 5. **Tidak boleh membeku diam-diam (T49, 13-12-2026):** satu frame yang gagal dibaca dilewati, bukan menghentikan aplikasi. Gagal 10 kali berturut-turut: pembaca tangan dibuat ulang. Gagal 30 kali, atau kamera terputus: kamera dimatikan dan muncul pesan *"Tekan K"*; subtitle tetap ada. Pembaca tangan tiap mode juga hanya dimuat sekali (T50).
 6. **Kamera belakang (T53):** gambar untuk pembaca tangan selalu dicerminkan, sama seperti saat latihan, karena BISINDO bergantung pada kiri-kanan. Yang dibalik hanya tampilannya.
-7. **Suara sama di semua perangkat (T52, 13-12-2026):** suara bawaan HP berbeda-beda (ada yang membaca "huruf besar H"), jadi website tidak memakainya lagi. `scripts/suara_web.py` merekam suara Andika ke dua paket: `huruf.bin` (A–Z + "halo", dimuat di awal) dan `kata.bin` (±600 kata umum dari `aset/kata_umum.txt` + 1.210 suku kata, ±7 MB, dimuat di latar belakang). Kata yang tidak ada di daftar dirangkai dari suku kata, misalnya "rama" = "ra" + "ma": suaranya sama, tapi sedikit lebih kaku daripada kata utuh. Supaya sebuah kata terdengar mulus, tambahkan ke `kata_umum.txt` lalu jalankan skripnya.
+7. **Suara sama di semua perangkat (T52, 13-12-2026):** suara bawaan HP berbeda-beda (ada yang membaca "huruf besar H"), jadi website tidak memakainya lagi. `scripts/suara_web.py` merekam suara Andika ke dua paket: `huruf.bin` (A–Z + "halo", dimuat di awal) dan `kata.bin` (±600 kata umum dari `aset/kata_umum.txt` + 1.210 suku kata, ±7 MB, dimuat di latar belakang). Kata yang tidak ada di daftar dirangkai dari suku kata, misalnya "rama" = "ra" + "ma": suaranya sama, tapi sedikit lebih kaku daripada kata utuh. Supaya sebuah kata terdengar mulus, tambahkan ke `kata_umum.txt` lalu jalankan skripnya. Saat SPASI, **seluruh kalimat** di subtitle dibaca ulang (19-12-2026, v2.0.5): `antrean()` di `web/js/suara.js` menyusun klip kata demi kata; suku kata dalam satu kata ditumpuk sedikit supaya menyambung, dan antar-kata diberi jeda pendek:
+```js
+// Sumber: web/js/suara.js
+    const bagian = potongan(kata, ada);
+    const sambung = bagian[0]?.startsWith("-") ? JEDA_SAMBUNG : 0.03;
+    bagian.forEach((kunci, i) => hasil.push([kunci, i === bagian.length - 1 ? JEDA_KATA : sambung]));
+```
 8. **Aturan:** kalau `fitur.py`, `penyaring.py`, atau model berubah, `fitur.js`/`penyaring.js` ikut diubah, `ekspor_web.py` dijalankan ulang, dan `node --test` harus lulus.
 
 ---
@@ -897,7 +908,7 @@ Analogi web: aplikasi laptop adalah "backend Python". Versi website adalah **fro
 
 **Kenapa suaranya tidak membuat video macet?** Karena diputar async di latar belakang (B8). Suara kata baru dibuat di thread terpisah (B10).
 
-**Bagaimana memberi spasi dan menghapus huruf tanpa keyboard?** Dengan pose perintah: pose **SPASI** untuk spasi (sekaligus mengucapkan kata), pose **HAPUS** (lima jari terbuka seperti tos) untuk menghapus huruf terakhir (A4c, A6).
+**Bagaimana memberi spasi dan menghapus huruf tanpa keyboard?** Dengan pose perintah: pose **SPASI** untuk spasi (sekaligus membaca ulang seluruh kalimat), pose **HAPUS** (lima jari terbuka seperti tos) untuk menghapus huruf terakhir (A4c, A6).
 
 **Kenapa kata diucapkan saat spasi, bukan saat setiap huruf?** Setiap huruf tetap diucapkan saat masuk. Saat spasi, kata yang sudah utuh diucapkan sekali lagi supaya pendengar menangkap katanya, bukan hanya ejaannya.
 

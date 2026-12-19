@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bacaPaket, bongkar, potongan, sukuKata } from "../js/suara.js";
+import { antrean, bacaPaket, bongkar, potongan, sukuKata } from "../js/suara.js";
 
 const isi = {};
 for (const nama of ["huruf.bin", "kata.bin"]) {
@@ -50,4 +50,18 @@ test("50.000 kata acak: semua potongan ada di paket", () => {
 
 test("tidak memakai suara bawaan perangkat", () => {
   assert.doesNotMatch(readFileSync(new URL("../js/suara.js", import.meta.url), "utf8"), /speechSynthesis|SpeechSynthesisUtterance/);
+});
+
+test("spasi membaca ulang seluruh kalimat: setiap kata berbunyi, antar-kata diberi jeda", () => {
+  const ada = (k) => k in isi;
+  const daftar = antrean("HALO NAMAKU", ada);
+  assert.equal(daftar[0][0], "halo");                 // kata pertama dari klip utuh
+  assert.ok(daftar.length >= 2);
+  for (const [kunci] of daftar) assert.ok(kunci in isi, `klip ${kunci} tidak ada`);
+  assert.ok(daftar[0][1] > 0, "jeda setelah 'halo' harus positif");
+  assert.ok(daftar.at(-1)[1] > 0);
+  // "halo" saja = satu klip; kalimat makin panjang = antrean makin panjang, urutan kata tetap
+  assert.deepEqual(antrean("HALO", ada).map((x) => x[0]), ["halo"]);
+  const tiga = antrean("HALO NAMAKU RAMA", ada).map((x) => x[0]);
+  assert.deepEqual(tiga.slice(0, daftar.length), daftar.map((x) => x[0]));
 });

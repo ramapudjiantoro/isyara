@@ -95,9 +95,9 @@ export class Perangkai {
 
   spasi() {
     if (!this.teks || this.teks.endsWith(" ")) return null;
-    const kata = this.teks.split(" ").pop();
     this._tambah(" ");
-    return { jenis: "spasi", teks: kata };
+    // SELURUH subtitle sejauh ini, dibaca ulang utuh: "HALO" lalu "HALO NAMAKU" (sama dengan penyaring.py).
+    return { jenis: "spasi", teks: this.teks.split(" ").filter(Boolean).join(" ") };
   }
 
   hapus() {

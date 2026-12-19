@@ -79,7 +79,7 @@ cd "C:\Rama Pudjiantoro\ClaudeOS\Isyara\Isyara-v2.0"
 | Lihat jumlah data | `scripts\rekam.py --ringkasan` |
 | Cek kualitas data | `scripts\cek_data.py` |
 | Latih model + uji akurasi | `scripts\latih.py` (hasil: `models\sibi.joblib`) |
-| Jalankan aplikasi | `scripts\jalankan.py` (pose SPASI = spasi + ucapkan kata, pose HAPUS/tos = hapus huruf; tombol SPASI/BACKSPACE/c/s/f, **m = ganti SIBI/BISINDO**, q = keluar) |
+| Jalankan aplikasi | `scripts\jalankan.py` (pose SPASI = spasi + baca ulang seluruh kalimat, pose HAPUS/tos = hapus huruf; tombol SPASI/BACKSPACE/c/s/f, **m = ganti SIBI/BISINDO**, q = keluar) |
 | **BISINDO** (1–2 tangan) | tambahkan `--sistem bisindo` ke `rekam.py`, `cek_data.py`, `latih.py` (hasil: `models\bisindo.joblib`). Lihat GUIDELINE A7 |
 | Rekam isyarat **kata** | buat katanya di menu (Kelola Isyarat), lalu `scripts\rekam.py --penanda S01 --label K001`. Lihat GUIDELINE A8 |
 | Menu bertombol (pengembang) | `scripts\menu.pyw` |
