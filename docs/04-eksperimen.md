@@ -48,3 +48,5 @@ Simulasi dari rekaman asli: latih tanpa sesi 003, uji pada sesi 003. Peralihan a
 | BISINDO + tangan diam (dipakai) | 52/52 | 46/52 | **0** | 3 | 32/36 |
 
 Kesimpulan: syarat tangan diam menghilangkan huruf nyasar saat peralihan; tolak "terlalu jauh" dan penyaring 7/10 tidak sepadan, jadi tidak dipakai. Pose bukan-huruf yang ditahan diam tetap terbaca huruf terdekat (perlu kelas "netral" kalau ingin dihilangkan).
+| 19-12-2026 | latih | 3 | 28 isyarat SIBI / 12300 frame / S01, S02, S03 | StandardScaler + KNeighborsClassifier (k=9) | **86.5%** lintas orang | tertukar: U→R (166), T→L (120), Z→Q (100), Z→T (100) |
+| 19-12-2026 | latih | 3+2t2 | 28 isyarat BISINDO / 9200 frame / S01, S02 | StandardScaler + PCA + KNeighborsClassifier (k=9) | **97.6%** lintas sesi (belum ada isyarat yang direkam 2 orang, masih optimis) | tertukar: M→N (86), F→H (26), U→P (20), I→H (13) |
